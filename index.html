@@ -76,7 +76,10 @@
         #video-modal.pointer-events-none, #video-modal.pointer-events-none * { pointer-events: none !important; }
         #video-modal:not(.pointer-events-none), #video-modal:not(.pointer-events-none) * { cursor: auto !important; }
         #video-modal:not(.pointer-events-none) button { cursor: pointer !important; }
-        body.video-modal-open .custom-cursor { opacity: 0 !important; pointer-events: none !important; }
+        body.video-modal-open .custom-cursor,
+        body.bts-lightbox-open .custom-cursor { opacity: 0 !important; pointer-events: none !important; }
+        #bts-lightbox:not(.pointer-events-none), #bts-lightbox:not(.pointer-events-none) * { cursor: auto !important; }
+        #bts-lightbox:not(.pointer-events-none) button { cursor: pointer !important; }
         @media (pointer: coarse), (hover: none), (max-width: 1024px) {
             html, body {
                 -webkit-overflow-scrolling: touch;
@@ -544,6 +547,160 @@
         .bts-laminate-card:active {
             transform: scale(1.08) translateZ(10px) !important;
         }
+        /* Editorial Blue-Tape Pin-Up Wall for BTS */
+        #bts-pin-wall {
+            --jitter-scale: 0.42;
+        }
+        @media (min-width: 640px) {
+            #bts-pin-wall {
+                --jitter-scale: 0.72;
+            }
+        }
+        @media (min-width: 768px) {
+            #bts-pin-wall {
+                --jitter-scale: 1;
+            }
+        }
+        .bts-pin-row {
+            position: relative;
+        }
+        .bts-pin-row:hover,
+        .bts-pin-row:focus-within {
+            z-index: 50;
+        }
+        .bts-pin-card {
+            position: relative;
+            z-index: var(--pin-z, 1);
+            display: inline-flex;
+            align-items: flex-start;
+            justify-content: center;
+            margin-left: calc(var(--pin-ml, -4px) * var(--jitter-scale));
+            margin-right: calc(var(--pin-mr, -4px) * var(--jitter-scale));
+            padding: 0;
+            background: transparent;
+            border: 0;
+            transform: translate3d(
+                calc(var(--pin-x, 0px) * var(--jitter-scale)),
+                calc(var(--pin-y, 0px) * var(--jitter-scale)),
+                0
+            );
+            cursor: pointer;
+            pointer-events: auto;
+        }
+        .bts-pin-paper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 4px 6px 4px;
+            background: #f2f1ec;
+            border-radius: 1px;
+            box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.82), 0 4px 10px rgba(0, 0, 0, 0.5);
+            transform-origin: calc(50% + var(--tape-x, 0px)) 0px;
+            transform: rotate(calc(var(--pin-rot, 0deg) + var(--swing-deg, 0deg)));
+            transition: transform 0.78s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+            will-change: transform;
+        }
+        .bts-pin-card.is-pushed .bts-pin-paper {
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        @media (min-width: 768px) {
+            .bts-pin-paper {
+                padding: 5px 5px 8px 5px;
+            }
+        }
+        .bts-pin-paper img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 108px;
+            max-height: 124px;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.08) brightness(0.96);
+            transition: filter 0.3s ease;
+        }
+        @media (min-width: 640px) {
+            .bts-pin-paper img {
+                max-width: 132px;
+                max-height: 148px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .bts-pin-paper img {
+                max-width: 148px;
+                max-height: 164px;
+            }
+        }
+        .bts-blue-tape {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            width: var(--tape-w, 28px);
+            height: var(--tape-h, 13px);
+            transform: translateX(calc(-50% + var(--tape-x, 0px))) rotate(var(--tape-rot, 0deg));
+            background: linear-gradient(180deg, rgba(28, 72, 238, 0.94) 0%, rgba(12, 42, 198, 0.9) 58%, rgba(6, 22, 168, 0.94) 100%);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+            pointer-events: none;
+            z-index: 3;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .bts-pin-card:hover {
+                z-index: 40;
+            }
+            .bts-pin-card:hover .bts-pin-paper {
+                transform: rotate(0deg) scale(1.09);
+                transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+                box-shadow: 0 24px 46px -8px rgba(0, 0, 0, 0.92), 0 8px 18px rgba(0, 0, 0, 0.6);
+            }
+            .bts-pin-card:hover .bts-pin-paper img {
+                filter: grayscale(100%) contrast(1.12) brightness(1.04);
+            }
+        }
+        .bts-lightbox-frame {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 8px 14px 8px;
+            background: #f5f4f0;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88);
+            border-radius: 1px;
+        }
+        @media (min-width: 768px) {
+            .bts-lightbox-frame {
+                padding: 12px 12px 20px 12px;
+            }
+        }
+        .bts-lightbox-tape {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            width: 56px;
+            height: 22px;
+            transform: translateX(-50%) rotate(-1.5deg);
+            background: linear-gradient(180deg, rgba(28, 72, 238, 0.94) 0%, rgba(12, 42, 198, 0.9) 58%, rgba(6, 22, 168, 0.94) 100%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            clip-path: polygon(2% 6%, 98% 0%, 100% 92%, 95% 100%, 4% 96%, 0% 88%);
+            pointer-events: none;
+        }
+        @keyframes playTriangleBlink {
+            0%, 100% {
+                opacity: 1;
+                filter: drop-shadow(0 0 8px rgba(0, 10, 194, 0.7));
+            }
+            50% {
+                opacity: 0.35;
+                filter: drop-shadow(0 0 2px rgba(0, 10, 194, 0.2));
+            }
+        }
+        .animate-play-blink {
+            animation: playTriangleBlink 2.6s ease-in-out infinite;
+        }
+        .group:hover .animate-play-blink {
+            animation: none;
+            opacity: 1;
+            filter: drop-shadow(0 0 10px rgba(0, 10, 194, 0.9));
+        }
         .speed-line {
             position: absolute;
             top: 0;
@@ -630,16 +787,7 @@
             </filter>
         </defs>
     </svg>
-    <div id="play-hint" class="fixed top-5 md:top-6 left-1/2 -translate-x-1/2 z-[105] opacity-0 transition-all duration-500 font-mono text-[8px] md:text-[9px] text-lightText/90 bg-[#0a0a0a]/90 border border-white/15 backdrop-blur-md px-3 md:px-3.5 py-1.5 rounded-full flex items-center justify-center transform -translate-y-2 select-none shadow-sm pointer-events-auto cursor-pointer">
-        <span id="play-hint-desktop" class="tracking-[0.25em] text-lightText/80">[ SPACE ] TO PLAY</span>
-        <span id="play-hint-touch" class="hidden items-center gap-1.5 tracking-[0.18em] text-lightText font-semibold">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 text-simbionBlue animate-pulse shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            <span>[ TAP TO PLAY ]</span>
-        </span>
-    </div>
+    <!-- Play trigger moved cleanly beneath the top-right action button (blue triangle) -->
     <!-- Mini Game Overlay -->
     <div id="game-overlay" class="fixed inset-0 z-[99999] bg-[#0a0a0a] hidden items-stretch justify-center pointer-events-auto overflow-hidden">
         <div class="relative w-full h-[100dvh] overflow-hidden bg-[#0a0a0a] flex flex-col items-center" id="game-area" style="touch-action: none; cursor: none !important;">
@@ -879,33 +1027,40 @@
             <img id="hero-main-gif" src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Filmmaking GIF" class="w-[65vw] md:w-[46vw] max-w-3xl h-auto object-contain will-change-transform" onerror="this.onerror=null; this.src='https://placehold.co/650x450/0a0a0a/dedede?text=SIMBION+FILM';">
         </div>
     </section>
-    <!-- About Section with its own 3D Canvas -->
-    <section id="about" class="relative w-full min-h-[100dvh] py-20 md:py-28 bg-darkBg text-lightText flex flex-col justify-center items-center px-6 sm:px-12 md:px-16 lg:px-24 z-20 overflow-hidden">
+    <!-- Full-Screen Looping Video Section (replaces old About position) -->
+    <section id="hero-video" class="relative w-full h-[100dvh] bg-darkBg flex items-center justify-center z-20 overflow-hidden">
+        <video
+            id="hero-loop-video"
+            src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/HERO.webm"
+            class="w-full max-w-full max-h-[100dvh] aspect-video object-contain pointer-events-none select-none will-change-transform transform-gpu"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="auto"
+        ></video>
+    </section>
+    <!-- About Section with its own 3D Canvas (replaces old We Are What We've Made position) -->
+    <section id="about" class="relative w-full min-h-[100dvh] py-12 sm:py-14 md:py-16 bg-darkBg text-lightText flex flex-col justify-center items-center px-6 sm:px-12 md:px-16 lg:px-24 z-30 overflow-hidden">
         <div class="relative w-full max-w-[94vw] sm:max-w-[88vw] md:max-w-[82vw] lg:max-w-[1100px] xl:max-w-[1200px] mx-auto my-auto flex flex-col items-center justify-center z-30">
-            <div id="about-desc-text" class="interactive-el text-[16px] sm:text-[19px] md:text-[22px] lg:text-[25px] xl:text-[28px] font-bold uppercase tracking-tight text-lightText leading-relaxed md:leading-[1.38] cursor-default text-justify [text-align-last:justify] relative w-full">
+            <div class="w-[234px] sm:w-[273px] md:w-[306px] lg:w-[338px] aspect-[1080/200] overflow-hidden flex items-center justify-center shrink-0 mb-5 sm:mb-6 md:mb-7 pointer-events-none select-none">
+                <video
+                    id="about-motion-title"
+                    src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/simbion.webm"
+                    class="w-full aspect-square shrink-0 object-contain pointer-events-none select-none will-change-transform transform-gpu"
+                    autoplay
+                    loop
+                    muted
+                    playsinline
+                    preload="auto"
+                ></video>
+            </div>
+            <div id="about-desc-text" class="interactive-el text-[15px] sm:text-[17px] md:text-[20px] lg:text-[22px] xl:text-[25px] font-bold uppercase tracking-tight text-lightText leading-relaxed md:leading-[1.36] cursor-default text-justify [text-align-last:justify] relative z-10 w-full">
                 <p class="about-p">
                     SIMBION IS AN INDEPENDENT FILMMAKING BOUTIQUE BASED IN SOUTH JAKARTA, INDONESIA. WE ARE A MULTIDISCIPLINARY COLLECTIVE OF PASSIONATE FILMMAKERS, BROUGHT TOGETHER BY A SHARED LOVE FOR THE CRAFT AND A BELIEF IN MAKING WORK THAT FEELS HONEST AND DISTINCTIVE. OUR WORK MOVES ACROSS FILM, MUSIC VIDEO, FASHION, ART, AND VISUAL CULTURE, BRINGING DIFFERENT PERSPECTIVES AND DISCIPLINES INTO THE SAME FRAME. EVERY STORY TAKES US SOMEWHERE DIFFERENT. THROUGH THE PEOPLE WE MEET, THE PLACES WE GO, AND THE IDEAS WE CHASE, EACH PROJECT BECOMES PART OF A LARGER JOURNEY THAT CONTINUES TO SHAPE WHO WE ARE AS FILMMAKERS.
                 </p>
             </div>
         </div>
-        <!-- 3D Canvas 1 in About -->
-        <canvas id="about-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
-    </section>
-    <!-- We Are Section with its own 3D Canvas -->
-    <section id="we-are-made" class="relative w-full h-[100dvh] bg-darkBg flex flex-col justify-center items-center px-3 sm:px-6 md:px-24 z-20 overflow-hidden">
-        <div class="we-are-container relative z-10 my-auto flex flex-col items-center justify-center gap-2 md:gap-4 select-none w-full max-w-7xl">
-            <div class="flex justify-center gap-x-2 sm:gap-x-4 md:gap-x-6 clip-mask">
-                <div class="we-are-word-wrap"><span class="we-are-word font-black uppercase text-[11vw] sm:text-[12vw] md:text-[9vw] leading-[0.95] tracking-tighter text-lightText italic transform -rotate-1">WE</span></div>
-                <div class="we-are-word-wrap"><span class="we-are-word font-black uppercase text-[11vw] sm:text-[12vw] md:text-[9vw] leading-[0.95] tracking-tighter text-lightText italic transform -rotate-1">ARE</span></div>
-            </div>
-            <div class="flex justify-center gap-x-1.5 sm:gap-x-3 md:gap-x-6 clip-mask mt-1 md:mt-3">
-                <div class="we-are-word-wrap"><span class="we-are-word font-black uppercase text-[9vw] sm:text-[10vw] md:text-[9vw] leading-[0.95] tracking-tighter text-lightText italic transform -rotate-1">WHAT</span></div>
-                <div class="we-are-word-wrap"><span class="we-are-word font-black uppercase text-[9vw] sm:text-[10vw] md:text-[9vw] leading-[0.95] tracking-tighter text-lightText italic transform -rotate-1">WE'VE</span></div>
-                <div class="we-are-word-wrap"><span class="we-are-word font-black uppercase text-[9vw] sm:text-[10vw] md:text-[9vw] leading-[0.95] tracking-tighter text-lightText italic transform -rotate-1">MADE</span></div>
-            </div>
-        </div>
-        <!-- 3D Canvas 2 in We Are -->
-        <canvas id="we-are-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
     </section>
     <!-- Selected Works Section -->
     <section id="selected-work" class="relative bg-darkBg z-40 w-full h-[100dvh] overflow-hidden flex flex-col">
@@ -936,29 +1091,60 @@
         </div>
     </section>
     <!-- The Soul Section (BTS Marquee) -->
-    <section id="the-soul" class="relative w-full min-h-[170dvh] bg-darkBg text-lightText flex flex-col justify-start px-0 pt-20 pb-36 md:pt-32 md:pb-48 lg:pt-40 lg:pb-56 z-45 overflow-x-clip overflow-y-visible">
-        <div class="w-full max-w-[1400px] mx-auto px-6 md:px-12 mb-20 md:mb-32 lg:mb-40">
-            <div class="w-full relative flex flex-col items-start">
-                <h2 id="soul-title" class="text-4xl sm:text-5xl md:text-7xl lg:text-[7.5vw] font-bold tracking-tighter leading-[0.95] text-lightText w-full max-w-5xl interactive-el hover-text-fx">
-                    The soul behind<br class="hidden sm:inline"> every frame.
+    <section id="the-soul" class="relative w-full bg-darkBg text-lightText flex flex-col justify-start px-0 pt-16 pb-14 sm:pb-16 md:pt-24 md:pb-20 lg:pt-28 lg:pb-24 z-[45] overflow-x-clip overflow-y-visible">
+        <div class="w-full max-w-[1400px] mx-auto px-6 md:px-12 mb-6 sm:mb-8 md:mb-10">
+            <div class="w-full relative flex flex-col md:flex-row items-start justify-between gap-6 sm:gap-8 md:gap-12 lg:gap-16">
+                <h2 id="soul-title" aria-label="The soul behind every frame." class="w-[84vw] sm:w-[70vw] md:w-[46%] max-w-[580px] shrink-0 select-none pointer-events-none">
+                    <div class="relative w-full aspect-[844/546] overflow-hidden">
+                        <video
+                            id="soul-motion-title"
+                            src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/handwriting_motion_cepat_transparan.webm"
+                            class="absolute top-[-19.05%] left-[-29.62%] w-[159.24%] max-w-none h-auto pointer-events-none select-none will-change-transform transform-gpu"
+                            autoplay
+                            loop
+                            muted
+                            playsinline
+                            preload="auto"
+                        ></video>
+                    </div>
+                    <span class="sr-only">The soul behind every frame.</span>
                 </h2>
-                <div class="w-full mt-10 sm:mt-14 md:mt-20 lg:mt-24 flex justify-end">
-                    <p id="soul-desc" class="text-[15.5px] sm:text-[17px] md:text-[18.5px] lg:text-[20px] font-semibold tracking-normal leading-snug md:leading-[1.38] text-lightText/90 max-w-xl text-left md:text-justify">
+                <div class="w-full md:flex-1 flex md:justify-end mt-2 sm:mt-4 md:mt-44 lg:mt-60 xl:mt-72">
+                    <p id="soul-desc" class="text-[15.5px] sm:text-[17px] md:text-[18.5px] lg:text-[20px] font-semibold tracking-normal leading-snug md:leading-[1.38] text-lightText/90 max-w-[330px] sm:max-w-[350px] md:max-w-[360px] lg:max-w-[390px] text-left md:text-justify">
                         We craft every frame with passion and purpose. We believe that behind every beautiful frame are people who care deeply about what they create and share a vision of what it could become. Great work begins when different minds and talents come together with purpose.
                     </p>
                 </div>
             </div>
         </div>
-        <div class="relative w-full py-20 md:py-32 lg:py-36 bts-enter flex justify-center items-center overflow-visible mt-8 md:mt-16" style="perspective: 1600px; min-height: 95vh;">
-            <div id="bts-carousel-ring" class="relative flex justify-center items-center" style="transform-style: preserve-3d; width: 100%; height: 100%;">
-                <!-- Images injected by JS -->
+        <div class="relative w-full max-w-[1320px] mx-auto px-4 sm:px-6 md:px-12 pt-4 sm:pt-6 md:pt-8 lg:pt-10 pb-8 bts-enter overflow-visible">
+            <div id="bts-pin-wall" class="w-full flex flex-col items-center gap-y-2 sm:gap-y-0 sm:-space-y-1 md:-space-y-2.5 lg:-space-y-3 py-4">
+                <!-- Staggered blue-tape pin-up BTS photos injected by JS -->
             </div>
         </div>
     </section>
+    <!-- BTS Color Zoom Lightbox (capped at native resolution so photos stay razor sharp) -->
+    <div id="bts-lightbox" data-lenis-prevent class="fixed inset-0 z-[220] bg-black/92 backdrop-blur-md flex items-center justify-center p-6 sm:p-10 opacity-0 pointer-events-none transition-opacity duration-300" aria-hidden="true">
+        <button id="bts-lightbox-close" type="button" aria-label="Close photo" class="fixed top-6 right-6 md:top-8 md:right-8 text-lightText/80 hover:text-white text-xs tracking-[0.2em] uppercase px-3 py-2 border border-white/20 bg-black/50 transition-colors">
+            CLOSE [ESC]
+        </button>
+        <button id="bts-lightbox-prev" type="button" aria-label="Previous photo" class="fixed left-3 sm:left-6 md:left-10 top-1/2 -translate-y-1/2 text-lightText/80 hover:text-white text-2xl sm:text-3xl w-11 h-11 flex items-center justify-center bg-black/40 border border-white/15 transition-colors">
+            &#8592;
+        </button>
+        <button id="bts-lightbox-next" type="button" aria-label="Next photo" class="fixed right-3 sm:right-6 md:right-10 top-1/2 -translate-y-1/2 text-lightText/80 hover:text-white text-2xl sm:text-3xl w-11 h-11 flex items-center justify-center bg-black/40 border border-white/15 transition-colors">
+            &#8594;
+        </button>
+        <div class="flex flex-col items-center justify-center max-w-full max-h-full gap-4">
+            <div class="bts-lightbox-frame transition-transform duration-300 scale-95" id="bts-lightbox-frame">
+                <span class="bts-lightbox-tape"></span>
+                <img id="bts-lightbox-img" src="" alt="" class="block object-contain max-h-[74dvh] w-auto h-auto select-none">
+            </div>
+            <div id="bts-lightbox-counter" class="text-[11px] tracking-[0.25em] uppercase text-lightText/70 select-none">01 / 24</div>
+        </div>
+    </div>
     <!-- Statement Section with its own 3D Canvas (Layout & Typography matching theartofcinema.xyz) -->
-    <section id="statement" data-id="project-fit" class="relative w-full min-h-[140dvh] py-24 sm:py-32 md:py-44 bg-darkBg text-lightText flex flex-col justify-center items-start px-6 sm:px-12 md:px-16 lg:px-20 z-48 overflow-hidden">
-        <div class="relative w-full md:w-[65vw] lg:w-[68vw] max-w-[940px] my-auto flex flex-col z-20">
-            <p id="statement-desc-text" data-alias="fit-desc-text" class="statement-paragraph interactive-el uppercase text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[44px] font-bold tracking-normal text-lightText opacity-90 leading-snug md:leading-[1.28] lg:leading-[1.30] cursor-default relative">
+    <section id="statement" data-id="project-fit" class="relative w-full min-h-[100dvh] py-16 sm:py-20 md:py-24 bg-darkBg text-lightText flex flex-col justify-center items-start px-6 sm:px-12 md:px-16 lg:px-20 z-[48] overflow-hidden">
+        <div class="relative w-full md:w-[50vw] lg:w-[46vw] max-w-[640px] my-auto flex flex-col z-20">
+            <p id="statement-desc-text" data-alias="fit-desc-text" class="statement-paragraph interactive-el uppercase text-[15px] sm:text-[17px] md:text-[20px] lg:text-[22px] xl:text-[25px] font-bold tracking-tight text-lightText opacity-90 leading-relaxed md:leading-[1.36] cursor-default relative">
                 EVERY PROJECT DESERVES ITS OWN FIT. WE TAILOR EACH ONE FROM SCRATCH, CAREFULLY STITCHING EVERY FRAME TOGETHER WITH PASSION, PURPOSE, AND DEDICATION. WE BELIEVE GREAT WORK COMES FROM BRINGING TOGETHER THE RIGHT PEOPLE, IDEAS, AND PERSPECTIVES THAT ALIGN WITH THE VISION. EVERY DETAIL MATTERS, EVERY FRAME HAS A PURPOSE, AND EVERY PROJECT DESERVES THE CARE TO MAKE IT FEEL TRULY ITS OWN.
             </p>
         </div>
@@ -966,25 +1152,23 @@
         <canvas id="statement-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
     </section>
     <!-- Contact Section -->
-    <section id="contact" class="relative w-full h-[100dvh] bg-darkBg flex flex-col justify-between px-4 md:px-12 py-16 z-[60]">
-        <div class="relative z-10 flex flex-col items-center text-center w-full my-auto">
+    <section id="contact" class="relative w-full h-[100dvh] bg-darkBg flex flex-col justify-between px-6 py-16 z-[60] overflow-hidden">
+        <div id="contact-title-zoom" class="relative z-10 flex flex-col items-center text-center w-full my-auto origin-center will-change-transform">
             <div class="flex flex-col w-full font-bold leading-[0.9] tracking-tighter">
-                <div class="clip-mask w-full flex justify-center"><div class="velocity-line contact-title-line block uppercase text-[12vw] md:text-[9vw] text-lightText interactive-el hover-text-fx" data-text="READY TO"></div></div>
-                <div class="clip-mask w-full flex justify-center"><div class="velocity-line contact-title-line block uppercase text-[12vw] md:text-[9vw] text-lightText interactive-el hover-text-fx" data-text="ROLL?"></div></div>
+                <div class="clip-mask w-full flex justify-center"><div class="velocity-line contact-title-line block uppercase text-[8vw] sm:text-[7vw] md:text-[5.8vw] lg:text-[5.2vw] text-lightText interactive-el hover-text-fx" data-text="READY TO"></div></div>
+                <div class="clip-mask w-full flex justify-center"><div class="velocity-line contact-title-line block uppercase text-[8vw] sm:text-[7vw] md:text-[5.8vw] lg:text-[5.2vw] text-lightText interactive-el hover-text-fx" data-text="ROLL?"></div></div>
             </div>
-            <p class="text-[10px] md:text-sm tracking-[0.2em] md:tracking-[0.3em] text-lightText/70 opacity-0 transform translate-y-4 reveal-quote mt-10 interactive-el hover-text-fx font-mono">( Guess we ll see you at the first PPM )</p>
         </div>
-        <div id="footer-bottom" class="w-full px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-6 z-10 text-[10px] tracking-[0.15em] text-mutedText font-mono uppercase">
-            <div class="flex gap-8"><a href="https://mail.google.com/mail/?view=cm&fs=1&to=play@simbionfilm.com" target="_blank" rel="noopener noreferrer" class="interactive-el hover-text-fx text-lightText hover:text-simbionBlue">play@simbionfilm.com</a></div>
-            <div class="flex gap-6 md:gap-10">
+        <div id="footer-bottom" class="w-full grid grid-cols-1 md:grid-cols-3 items-center gap-6 z-10 text-[10px] tracking-[0.15em] text-mutedText font-mono uppercase">
+            <div class="flex justify-center md:justify-start"><a href="https://mail.google.com/mail/?view=cm&fs=1&to=play@simbionfilm.com" target="_blank" rel="noopener noreferrer" class="interactive-el hover-text-fx text-lightText hover:text-simbionBlue">play@simbionfilm.com</a></div>
+            <div class="flex justify-center">
                 <a href="https://www.instagram.com/simbionfilm/" target="_blank" rel="noopener noreferrer" class="interactive-el hover-text-fx text-lightText hover:text-simbionBlue">INSTAGRAM</a>
-                <a href="https://id.linkedin.com/company/simbion-production" target="_blank" rel="noopener noreferrer" class="interactive-el hover-text-fx text-lightText hover:text-simbionBlue">LINKEDIN</a>
             </div>
-            <div class="hover-text-fx text-lightText/50">&copy; 2026 Simbion Film</div>
+            <div class="flex justify-center md:justify-end text-center md:text-right hover-text-fx text-lightText">&copy; 2026 Simbion Film. All rights reserved.</div>
         </div>
     </section>
     <div id="root"></div>
-    <script type="module" src="./src/simbionApp.js?v=5.3"></script>
+    <script type="module" src="./src/simbionApp.js?v=5.31"></script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

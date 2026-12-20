@@ -2884,13 +2884,18 @@ function startSimbionApp() {
             invalidateOnRefresh: true
         });
 
-        // Scroll-triggered playback for #hero-loop-video: paused at 0:00 on #hero, plays from 0:00 when scrolled into #hero-video
+        // Scroll-triggered playback for #hero-loop-video:
+        // - Paused at 0:00 on #hero
+        // - First visit per load: plays from 0:00 once and auto-glides to #about on finish (user can still scroll anytime)
+        // - Subsequent visits (after finishing once or scrolling past to #about): plays from 0:00 and loops cleanly
         const heroLoopVideoEl = document.getElementById('hero-loop-video');
         const heroVideoSectionEl = document.getElementById('hero-video');
         const aboutSectionEl = document.getElementById('about');
         if (heroLoopVideoEl && heroVideoSectionEl && heroLoopVideoEl.tagName === 'VIDEO' && !window.__heroVideoObserverBound) {
             window.__heroVideoObserverBound = true;
+            let hasVisitedHeroVideoOnce = false;
             heroLoopVideoEl.muted = true;
+            heroLoopVideoEl.loop = false;
             heroLoopVideoEl.pause();
             try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
 
@@ -2901,10 +2906,17 @@ function startSimbionApp() {
                 const aboutTop = aboutSectionEl ? aboutSectionEl.getBoundingClientRect().top : vh * 2;
                 const isInViewport = videoRect.bottom > 8 && videoRect.top < vh - 8;
                 const isCoveredByAbout = aboutTop <= 8;
+
+                if (isCoveredByAbout && !hasVisitedHeroVideoOnce) {
+                    hasVisitedHeroVideoOnce = true;
+                    heroLoopVideoEl.loop = true;
+                }
+
                 const shouldPlay = isInViewport && !isCoveredByAbout;
 
                 if (shouldPlay && !wasHeroVideoActive) {
                     wasHeroVideoActive = true;
+                    heroLoopVideoEl.loop = hasVisitedHeroVideoOnce;
                     if (heroLoopVideoEl.currentTime > 0.05) {
                         try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
                     }
@@ -2916,6 +2928,20 @@ function startSimbionApp() {
                     try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
                 }
             };
+
+            heroLoopVideoEl.addEventListener('ended', () => {
+                if (hasVisitedHeroVideoOnce) return;
+                hasVisitedHeroVideoOnce = true;
+                heroLoopVideoEl.loop = true;
+
+                const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+                const videoRect = heroVideoSectionEl.getBoundingClientRect();
+                const aboutTop = aboutSectionEl ? aboutSectionEl.getBoundingClientRect().top : vh * 2;
+                const stillViewingVideo = videoRect.top <= vh * 0.25 && videoRect.bottom > vh * 0.5 && aboutTop > 8;
+                if (stillViewingVideo && typeof window.__autoGlideToAbout === 'function') {
+                    window.__autoGlideToAbout();
+                }
+            });
 
             if (window.lenis && typeof window.lenis.on === 'function') {
                 window.lenis.on('scroll', syncHeroVideoPlayback);
@@ -3035,6 +3061,18 @@ function startSimbionApp() {
                     });
                 } else {
                     window.scrollTo({ top: targetY, behavior: 'smooth' });
+                }
+            };
+
+            window.__autoGlideToAbout = () => {
+                const chatModalEl = document.getElementById('chat-modal');
+                const isChatOpen = chatModalEl && !chatModalEl.classList.contains('opacity-0') && !chatModalEl.classList.contains('pointer-events-none');
+                if (isIntroGliding || isOverlayOpen() || isChatOpen) return;
+                const stops = getIntroStops();
+                const stopAbout = stops[2];
+                const curY = window.scrollY || window.pageYOffset || 0;
+                if (typeof stopAbout === 'number' && curY < stopAbout - 18) {
+                    glideToStop(stopAbout);
                 }
             };
 

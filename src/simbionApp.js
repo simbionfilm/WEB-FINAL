@@ -489,179 +489,6 @@ function startSimbionApp() {
         });
     }
 
-    // Crazy 3D Character Physics for "WE ARE WHAT WE'VE MADE"
-    function initWeAreCrazy() {
-        const section = document.getElementById('we-are-made');
-        if (!section || !window.gsap) return;
-
-        const words = section.querySelectorAll('.we-are-word');
-        words.forEach(wordEl => {
-            if (!wordEl.dataset.originalText) {
-                wordEl.dataset.originalText = wordEl.textContent.trim();
-            }
-            const text = wordEl.dataset.originalText;
-            wordEl.innerHTML = text.split('').map(char => {
-                return `<span class="we-are-char">${char === ' ' ? '&nbsp;' : char}</span>`;
-            }).join('');
-        });
-
-        const chars = Array.from(section.querySelectorAll('.we-are-char'));
-        const isTouch = window.matchMedia("(pointer: coarse)").matches;
-
-        let charData = [];
-        function measureChars() {
-            charData = chars.map((ch, idx) => {
-                const rect = ch.getBoundingClientRect();
-                return {
-                    el: ch,
-                    idx,
-                    cx: rect.left + rect.width / 2,
-                    cy: rect.top + rect.height / 2,
-                    isHoveredState: false
-                };
-            });
-        }
-
-        let mouseX = -9999;
-        let mouseY = -9999;
-        let isHovered = false;
-        const startTime = Date.now();
-        let isWeAreVisible = false;
-        let waveRafId = null;
-
-        function updateWave() {
-            if (!isWeAreVisible) {
-                waveRafId = null;
-                return;
-            }
-
-            if (charData.length === 0) measureChars();
-
-            const t = (Date.now() - startTime) * 0.0018;
-            const radius = 180;
-
-            charData.forEach(item => {
-                const ch = item.el;
-                const idx = item.idx;
-                const dist = isHovered ? Math.hypot(mouseX - item.cx, mouseY - item.cy) : 9999;
-
-                if (isHovered && dist < radius) {
-                    item.isHoveredState = true;
-                    const power = Math.pow(1 - (dist / radius), 1.6);
-                    gsap.to(ch, {
-                        x: (item.cx - mouseX) * 0.2 * power,
-                        y: -45 * power,
-                        z: 80 * power,
-                        rotateX: 60 * power,
-                        rotateY: (item.cx > mouseX ? 60 : -60) * power,
-                        rotateZ: (Math.random() - 0.5) * 45 * power,
-                        scale: 1 + 0.6 * power,
-                        filter: `blur(${power * 4}px)`,
-                        color: power > 0.3 ? '#3E4EF0' : '#DEDEDE',
-                        duration: 0.12,
-                        ease: "power2.out",
-                        overwrite: "auto"
-                    });
-                } else {
-                    if (item.isHoveredState) {
-                        item.isHoveredState = false;
-                        gsap.killTweensOf(ch);
-                    }
-                    const liquidY = Math.sin(t * 1.1 + idx * 0.25) * 12;
-                    const liquidX = Math.cos(t * 0.9 + idx * 0.2) * 6;
-                    const liquidScale = 1 + Math.sin(t * 1.5 + idx * 0.3) * 0.06;
-                    const liquidBlur = 0.8 + Math.max(0, Math.sin(t * 0.8 + idx * 0.3)) * 4.2;
-
-                    ch.style.transform = `translate3d(${liquidX.toFixed(2)}px, ${liquidY.toFixed(2)}px, 0) scale(${liquidScale.toFixed(3)})`;
-                    ch.style.filter = `blur(${liquidBlur.toFixed(1)}px)`;
-                    ch.style.color = '#DEDEDE';
-                }
-            });
-            waveRafId = requestAnimationFrame(updateWave);
-        }
-
-        const weAreObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                isWeAreVisible = entry.isIntersecting;
-                if (isWeAreVisible) {
-                    measureChars();
-                    if (!waveRafId) waveRafId = requestAnimationFrame(updateWave);
-                } else if (waveRafId) {
-                    cancelAnimationFrame(waveRafId);
-                    waveRafId = null;
-                }
-            });
-        }, { rootMargin: "150px" });
-
-        weAreObserver.observe(section);
-
-        let lastMove = 0;
-        section.addEventListener('mousemove', (e) => {
-            if (isTouch) return;
-            const now = Date.now();
-            if (now - lastMove < 16) return;
-            lastMove = now;
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-        });
-
-        section.addEventListener('mouseleave', () => {
-            if (isTouch) return;
-            isHovered = false;
-            mouseX = -9999;
-            mouseY = -9999;
-        });
-
-        section.addEventListener('mouseenter', () => {
-            if (isTouch) return;
-            isHovered = true;
-        });
-
-        section.addEventListener('click', (e) => {
-            const clickX = e.clientX;
-            const clickY = e.clientY;
-
-            chars.forEach((ch, idx) => {
-                const rect = ch.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                const angle = Math.atan2(cy - clickY, cx - clickX);
-
-                const randomDist = 80 + Math.random() * 140;
-                const targetX = Math.cos(angle) * randomDist;
-                const targetY = Math.sin(angle) * randomDist;
-
-                const tl = gsap.timeline();
-                tl.to(ch, {
-                    x: targetX,
-                    y: targetY,
-                    z: 180 + Math.random() * 120,
-                    rotateX: (Math.random() - 0.5) * 360,
-                    rotateY: (Math.random() - 0.5) * 360,
-                    rotateZ: (Math.random() - 0.5) * 180,
-                    scale: 1.8,
-                    filter: 'blur(3px)',
-                    color: '#0616C6',
-                    duration: 0.2,
-                    ease: "power3.out"
-                })
-                .to(ch, {
-                    x: 0,
-                    y: 0,
-                    z: 0,
-                    rotateX: 0,
-                    rotateY: 0,
-                    rotateZ: 0,
-                    scale: 1,
-                    filter: 'blur(0px)',
-                    color: '#DEDEDE',
-                    duration: 0.85,
-                    ease: "elastic.out(1.3, 0.3)"
-                }, 0.2 + (idx * 0.006));
-            });
-        });
-    }
-
     // 3 Independent 3D Sequences (1 in #about, 1 in #we-are-made, 1 in #statement)
     let is3DSequenceInitialized = false;
     function init3DCanvasSequence() {
@@ -1753,6 +1580,7 @@ function startSimbionApp() {
         if (!chatBalloon || !chatModal) return;
         chatModal.classList.add('opacity-0', 'pointer-events-none', 'translate-y-8', 'scale-95');
         chatBalloon.classList.remove('opacity-0', 'pointer-events-none', 'scale-75');
+        updateChatBalloonState();
     }
 
     if (chatBalloon) chatBalloon.addEventListener('click', openChatModal);
@@ -2055,11 +1883,11 @@ function startSimbionApp() {
     }
 
     const logoTrigger = document.querySelector('nav img[alt="SIMBION FILM"]');
-    if (logoTrigger) {
+    if (logoTrigger && logoTrigger.parentElement) {
         logoTrigger.parentElement.addEventListener('click', (e) => {
-            if (isTouchMode || window.innerWidth < 1025) {
+            if (window.lenis && typeof window.lenis.scrollTo === 'function') {
                 e.preventDefault();
-                openGame();
+                window.lenis.scrollTo(0, { duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
             }
         });
     }
@@ -2590,11 +2418,17 @@ function startSimbionApp() {
     window.addEventListener('keydown', (e) => {
         const isSpace = e.code === 'Space' || e.key === ' ' || e.keyCode === 32;
         if (isSpace) {
+            const activeEl = document.activeElement;
+            const isTyping = activeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) || activeEl.isContentEditable);
+            const isChatOpen = chatModal && !chatModal.classList.contains('opacity-0') && !chatModal.classList.contains('pointer-events-none');
+            const isModalBlocking = document.body.classList.contains('video-modal-open') || document.body.classList.contains('bts-lightbox-open') || isChatOpen;
+
             if (!isGameActive) {
+                if (isTyping || isModalBlocking) return;
                 e.preventDefault();
                 openGame();
             } else {
-                if (document.activeElement === nameInputWin) return;
+                if (document.activeElement === nameInputWin || isTyping) return;
                 e.preventDefault();
                 if (gameState === 'ready') {
                     tryStartGame();
@@ -2679,6 +2513,18 @@ function startSimbionApp() {
         }
     }
     measureScrollTrack();
+    const runnerImg = runner ? runner.querySelector('img') : null;
+    if (runnerImg) {
+        const refreshRunnerMetrics = () => {
+            measureScrollTrack();
+            updateScrollIndicator(getPageScrollProgress());
+        };
+        if (runnerImg.complete) {
+            refreshRunnerMetrics();
+        } else {
+            runnerImg.addEventListener('load', refreshRunnerMetrics, { once: true });
+        }
+    }
 
     function updateScrollIndicator(progress) {
         if (!runner) return;
@@ -2731,17 +2577,6 @@ function startSimbionApp() {
 
     // GSAP Scroll Animations
     if (window.gsap && window.ScrollTrigger) {
-        const soulTl = gsap.timeline({
-            scrollTrigger: {
-                trigger: "#the-soul",
-                start: "top 75%",
-                toggleActions: "play none none reverse"
-            }
-        });
-
-        soulTl.to("#soul-title", { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" })
-              .to("#soul-desc", { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, "-=0.9")
-              .to(".bts-enter", { opacity: 1, duration: 1.5, ease: "power3.out" }, "-=0.8");
 
         const btsPinWall = document.getElementById('bts-pin-wall');
         if (btsPinWall) {
@@ -3523,7 +3358,6 @@ function startSimbionApp() {
     function initParagraphAnimations() {
         animateAboutText();
         animateStatementScroll();
-        initWeAreCrazy();
         if (typeof init3DCanvasSequence === 'function') {
             init3DCanvasSequence();
         }

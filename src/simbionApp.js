@@ -2884,27 +2884,45 @@ function startSimbionApp() {
             invalidateOnRefresh: true
         });
 
-        // Smooth lightweight playback control for WebM video when entering/leaving viewport
+        // Scroll-triggered playback for #hero-loop-video: paused at 0:00 on #hero, plays from 0:00 when scrolled into #hero-video
         const heroLoopVideoEl = document.getElementById('hero-loop-video');
-        if (heroLoopVideoEl && heroLoopVideoEl.tagName === 'VIDEO' && !window.__heroVideoObserverBound) {
+        const heroVideoSectionEl = document.getElementById('hero-video');
+        const aboutSectionEl = document.getElementById('about');
+        if (heroLoopVideoEl && heroVideoSectionEl && heroLoopVideoEl.tagName === 'VIDEO' && !window.__heroVideoObserverBound) {
             window.__heroVideoObserverBound = true;
             heroLoopVideoEl.muted = true;
-            const tryPlayHeroVideo = () => {
-                const p = heroLoopVideoEl.play();
-                if (p && typeof p.catch === 'function') p.catch(() => {});
-            };
-            tryPlayHeroVideo();
+            heroLoopVideoEl.pause();
+            try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
 
-            const heroVideoObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        tryPlayHeroVideo();
-                    } else {
-                        heroLoopVideoEl.pause();
+            let wasHeroVideoActive = false;
+            const syncHeroVideoPlayback = () => {
+                const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+                const videoRect = heroVideoSectionEl.getBoundingClientRect();
+                const aboutTop = aboutSectionEl ? aboutSectionEl.getBoundingClientRect().top : vh * 2;
+                const isInViewport = videoRect.bottom > 8 && videoRect.top < vh - 8;
+                const isCoveredByAbout = aboutTop <= 8;
+                const shouldPlay = isInViewport && !isCoveredByAbout;
+
+                if (shouldPlay && !wasHeroVideoActive) {
+                    wasHeroVideoActive = true;
+                    if (heroLoopVideoEl.currentTime > 0.05) {
+                        try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
                     }
-                });
-            }, { rootMargin: "200px" });
-            heroVideoObserver.observe(document.getElementById('hero-video') || heroLoopVideoEl);
+                    const p = heroLoopVideoEl.play();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                } else if (!shouldPlay && wasHeroVideoActive) {
+                    wasHeroVideoActive = false;
+                    heroLoopVideoEl.pause();
+                    try { heroLoopVideoEl.currentTime = 0; } catch (e) {}
+                }
+            };
+
+            if (window.lenis && typeof window.lenis.on === 'function') {
+                window.lenis.on('scroll', syncHeroVideoPlayback);
+            }
+            window.addEventListener('scroll', syncHeroVideoPlayback, { passive: true });
+            window.addEventListener('resize', syncHeroVideoPlayback, { passive: true });
+            syncHeroVideoPlayback();
         }
 
         // Reliable muted loop playback for About motion title video

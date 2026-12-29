@@ -16,7 +16,7 @@
     <meta property="og:title" content="SIMBION Film Boutique">
     <meta property="og:description" content="Simbion independent filmmaking boutique website featuring cinematic motion, interactive video showcase, client collaborators infinite marquee, and custom film experiences.">
     
-    <link rel="icon" type="image/png" href="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/web%20asset/faviconbluewhite.png">
+    <link rel="icon" type="image/png" href="https://simbionfilm.github.io/assets/web%20asset/faviconbluewhite.png">
     
     <script>
       window.portfolioData = window.portfolioData || [];
@@ -25,30 +25,8 @@
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        black: '#0a0a0a',
-                        white: '#dedede',
-                        simbionBlue: '#000AC2',
-                        darkBg: '#0a0a0a',
-                        lightText: '#dedede',
-                        mutedText: '#888888',
-                        borderGray: '#222222'
-                    },
-                    fontFamily: {
-                        sans: ['"Google Sans Flex"', '"Google Sans"', 'sans-serif'],
-                        display: ['"Google Sans Flex"', '"Google Sans"', 'sans-serif'],
-                        mono: ['"Google Sans Flex"', '"Google Sans"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Reenie+Beanie&display=swap" rel="stylesheet">
+    
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -78,6 +56,7 @@
         #video-modal:not(.pointer-events-none) button { cursor: pointer !important; }
         body.video-modal-open .custom-cursor,
         body.bts-lightbox-open .custom-cursor { opacity: 0 !important; pointer-events: none !important; }
+        body.cd-stage-hover .custom-cursor { opacity: 0 !important; pointer-events: none !important; transition: none !important; }
         #bts-lightbox:not(.pointer-events-none), #bts-lightbox:not(.pointer-events-none) * { cursor: auto !important; }
         #bts-lightbox:not(.pointer-events-none) button { cursor: pointer !important; }
         @media (pointer: coarse), (hover: none), (max-width: 1024px) {
@@ -93,7 +72,7 @@
             -moz-osx-font-smoothing: grayscale;
         }
         body {
-            background-color: #0f0f0f;
+            background-color: #0a0a0a;
             color: #EDEDED;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -138,32 +117,50 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 31px;
-            height: 15px;
-            background-color: white;
-            border-radius: 50%;
+            width: 78px;
+            height: 28px;
+            margin-left: -39px;
+            margin-top: -14px;
             pointer-events: none;
             z-index: 9999;
             mix-blend-mode: difference;
-            transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
-            transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: transform, width, height;
+            transform: translate3d(-120px, -120px, 0);
+            will-change: transform;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         .custom-cursor.cursor-hover-active {
-            width: auto;
-            min-width: 70px;
+            mix-blend-mode: normal;
+        }
+        .custom-cursor::before {
+            content: '';
+            position: absolute;
+            width: 31px;
+            height: 15px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transform: scale(1);
+            opacity: 1;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+            will-change: transform, opacity;
+        }
+        .custom-cursor.cursor-hover-active::before {
+            transform: scale(1.8, 1.6);
+            opacity: 0;
+        }
+        .custom-cursor::after {
+            content: attr(data-label);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 72px;
             height: 28px;
             padding: 0 14px;
-            border-radius: 14px;
-            mix-blend-mode: normal;
-            background-color: rgba(222, 222, 222, 0.95);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-        }
-        .custom-cursor.cursor-hover-active::after {
-            content: attr(data-label);
+            border-radius: 999px;
+            background-color: rgba(222, 222, 222, 0.96);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
             font-family: inherit;
             font-size: 10px;
             font-weight: 700;
@@ -171,6 +168,14 @@
             text-transform: uppercase;
             color: #0a0a0a;
             white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.68);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+            will-change: transform, opacity;
+        }
+        .custom-cursor.cursor-hover-active::after {
+            opacity: 1;
+            transform: scale(1);
         }
         .header-blur-mask {
             position: fixed;
@@ -236,11 +241,6 @@
                 transform: translateX(12px) skewX(-6deg) scale(1.02);
                 color: #0616C6 !important;
             }
-            #selected-title .hover-text-fx:hover {
-                font-style: normal !important;
-                transform: translateX(12px) scale(1.02);
-                color: #0616C6 !important;
-            }
         }
         .we-are-container { 
             cursor: pointer;
@@ -304,98 +304,47 @@
             will-change: transform;
         }
         
-        /* 100% identical to theartofcinema.xyz mwg_effect033 */
-        .film-track {
-            height: 100%;
+        /* Selected Works — True 3D Three.js Wave CD Archive */
+        #selected-work-3d-stage {
+            position: relative;
+            width: 100%;
+            flex: 1 1 0%;
+            overflow: hidden;
+        }
+        #wave-3d-canvas-mount {
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: default !important;
+        }
+        #wave-3d-canvas-mount canvas {
+            cursor: default !important;
+            touch-action: pan-y;
+        }
+        #wave-3d-canvas-mount.is-cd-hovered,
+        #wave-3d-canvas-mount.is-cd-hovered canvas {
+            cursor: pointer !important;
+        }
+        @media (pointer: coarse), (hover: none), (max-width: 1024px) {
+            #wave-3d-canvas-mount,
+            #wave-3d-canvas-mount canvas {
+                cursor: pointer !important;
+            }
+        }
+        #wave-3d-hud {
+            position: absolute;
+            left: 50%;
+            bottom: max(1.35rem, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 40;
+            pointer-events: none;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            width: max-content;
-            white-space: nowrap;
-            padding: 0 110vw 0 135vw;
-            will-change: transform;
-        }
-        .new-works-grid {
-            display: grid;
-            grid-template-rows: repeat(3, auto);
-            grid-auto-flow: column;
-            align-items: center;
-            gap: 4vw;
-            height: auto;
-            position: relative;
-            margin-right: 28vw;
-            flex-shrink: 0;
-        }
-        .cinema-medias-grid {
-            display: grid;
-            grid-template-rows: repeat(3, auto);
-            grid-auto-flow: column;
-            align-items: center;
-            gap: 4vw;
-            height: auto;
-            position: relative;
-        }
-        .gallery-item {
-            display: block;
-            position: relative;
-            flex-shrink: 0;
-            width: 14.5vw;
-            min-width: 14.5vw;
-            height: 10vw;
-            min-height: 10vw;
-            will-change: transform;
-            transform: translateZ(0);
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            cursor: none !important;
-            transition: z-index 0.2s;
-            z-index: 50;
-        }
-        .gallery-item-inner {
-            will-change: transform;
-            transform: translateZ(0);
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-        }
-        @media (max-width: 768px) {
-            .film-track {
-                padding: 0 100vw 0 145vw;
-            }
-            .new-works-grid {
-                gap: 6vw;
-                margin-right: 52vw;
-            }
-            .cinema-medias-grid {
-                gap: 6vw;
-            }
-            .gallery-item {
-                width: 34vw;
-                min-width: 34vw;
-                height: 24vw;
-                min-height: 24vw;
-            }
-        }
-        .gallery-item-hanin {
-            position: absolute !important;
-            left: calc(-14.5vw - 4vw) !important;
-            top: calc(10vw + 4vw) !important;
-        }
-        .gallery-item-jenaka {
-            position: absolute !important;
-            left: calc(-14.5vw - 6.5vw) !important;
-            top: -3.5vw !important;
-        }
-        @media (max-width: 768px) {
-            .gallery-item-hanin {
-                left: calc(-34vw - 6vw) !important;
-                top: calc(24vw + 6vw) !important;
-            }
-            .gallery-item-jenaka {
-                left: calc(-34vw - 8vw) !important;
-                top: -6vw !important;
-            }
+            gap: 0.35rem;
+            text-align: center;
+            width: min(90vw, 560px);
         }
         .text-mask-wrap, .about-mask {
             display: inline-block;
@@ -476,6 +425,468 @@
             will-change: transform;
             pointer-events: none;
             user-select: none;
+        }
+        @keyframes scroll-indicator-bump {
+            0%, 13% {
+                transform: translate3d(0, 0, 0) scale(1, 1);
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            15% {
+                transform: translate3d(0, -2px, 0) scale(1.06, 0.93);
+                animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            28% {
+                transform: translate3d(0, -18px, 0) scale(0.94, 1.07);
+                animation-timing-function: ease-in-out;
+            }
+            34% {
+                transform: translate3d(0, -19px, 0) scale(0.95, 1.06);
+                animation-timing-function: cubic-bezier(0.62, 0.04, 0.85, 0.18);
+            }
+            47% {
+                transform: translate3d(0, 9px, 0) scale(1.08, 0.91);
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            59% {
+                transform: translate3d(0, -3px, 0) scale(0.98, 1.02);
+                animation-timing-function: ease-in-out;
+            }
+            70% {
+                transform: translate3d(0, 1.5px, 0) scale(1.01, 0.99);
+                animation-timing-function: ease-out;
+            }
+            82%, 100% {
+                transform: translate3d(0, 0, 0) scale(1, 1);
+            }
+        }
+        @keyframes scroll-arrow-bump {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 14px, 0) scale(0.84, 0.84);
+                animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+            }
+            14% {
+                opacity: 1;
+                transform: translate3d(0, -10px, 0) scale(0.92, 1.12);
+                animation-timing-function: cubic-bezier(0.25, 1, 0.4, 1);
+            }
+            20% {
+                opacity: 1;
+                transform: translate3d(0, -1px, 0) scale(1.06, 0.94);
+                animation-timing-function: ease-in-out;
+            }
+            34% {
+                opacity: 1;
+                transform: translate3d(0, -2px, 0) scale(1, 1);
+                animation-timing-function: cubic-bezier(0.62, 0.04, 0.85, 0.18);
+            }
+            47% {
+                opacity: 1;
+                transform: translate3d(0, 11px, 0) scale(1.12, 0.86);
+                animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            59% {
+                opacity: 1;
+                transform: translate3d(0, 1px, 0) scale(0.98, 1.02);
+                animation-timing-function: ease-in-out;
+            }
+            72% {
+                opacity: 1;
+                transform: translate3d(0, 4px, 0) scale(1, 1);
+                animation-timing-function: ease-in;
+            }
+            86% {
+                opacity: 0.2;
+                transform: translate3d(0, 10px, 0) scale(0.9, 0.9);
+            }
+            94%, 100% {
+                opacity: 0;
+                transform: translate3d(0, 14px, 0) scale(0.84, 0.84);
+            }
+        }
+        #left-scroll-indicator {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s ease-out;
+        }
+        #left-scroll-indicator.is-hero-ready {
+            opacity: 1;
+        }
+        #scroll-indicator-motion {
+            will-change: transform;
+            transform-origin: bottom center;
+        }
+        #left-scroll-indicator.is-idle #scroll-indicator-motion {
+            animation: scroll-indicator-bump 1.8s linear infinite;
+        }
+        #scroll-indicator-arrow {
+            color: #000AC2;
+            opacity: 0;
+            transform: translate3d(0, 12px, 0);
+            transform-origin: center top;
+            will-change: transform, opacity;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #left-scroll-indicator.is-idle #scroll-indicator-arrow {
+            animation: scroll-arrow-bump 1.8s linear infinite;
+        }
+        #left-scroll-indicator.is-hidden-bottom,
+        body.video-modal-open #left-scroll-indicator,
+        body.bts-lightbox-open #left-scroll-indicator {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        /* Left-side Back to the First Scene: clean white handwriting text & curved upward arrow positioned above footer email */
+        #back-to-scene-btn {
+            position: fixed;
+            left: 16px;
+            bottom: 84px;
+            z-index: 120;
+            pointer-events: none;
+            overflow: visible;
+            background: transparent;
+            border: 0;
+            padding: 6px 4px;
+        }
+        @media (min-width: 640px) {
+            #back-to-scene-btn {
+                left: 24px;
+                bottom: 88px;
+            }
+        }
+        @media (min-width: 768px) {
+            #back-to-scene-btn {
+                left: 24px;
+                bottom: 94px;
+            }
+        }
+        #back-to-scene-btn.is-visible {
+            pointer-events: auto;
+        }
+        #back-to-scene-btn .tape-stick-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            opacity: 0;
+            transform: rotate(-7.2deg);
+            transform-origin: 6% 50%;
+            transition: opacity 0.16s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+        #back-to-scene-btn.is-visible .tape-stick-wrap {
+            opacity: 1;
+        }
+        #back-to-scene-btn.is-exiting .tape-stick-wrap {
+            animation: backScriptFadeOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes backScriptFadeOut {
+            0% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotate(-7.2deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(-10px, -6px, 0) rotate(-8.5deg);
+            }
+        }
+        #back-to-scene-btn .back-tape-strip {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 90px;
+            aspect-ratio: 704 / 192;
+            overflow: visible;
+            color: #EDEDED;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+        }
+        @media (min-width: 640px) {
+            #back-to-scene-btn .back-tape-strip {
+                width: 216px;
+            }
+        }
+        @media (min-width: 768px) {
+            #back-to-scene-btn .back-tape-strip {
+                width: 236px;
+            }
+        }
+        #back-to-scene-btn .tape-label {
+            position: relative;
+            z-index: 2;
+            color: #EDEDED;
+        }
+        #back-to-scene-btn .tape-label-svg {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: none;
+            pointer-events: none;
+            overflow: visible;
+            opacity: 1;
+            shape-rendering: geometricPrecision;
+        }
+        @media (min-width: 640px) {
+            #back-to-scene-btn .tape-label-svg {
+                display: block;
+            }
+        }
+        #back-to-scene-btn .tape-handwrite-text {
+            opacity: 0;
+            clip-path: inset(-14px 102% -14px -8px);
+            will-change: clip-path, opacity;
+        }
+        #back-to-scene-btn.is-visible .tape-handwrite-text {
+            animation: tapeHandwriteReveal 0.42s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+        }
+        #back-to-scene-btn.is-exiting .tape-handwrite-text {
+            opacity: 1;
+            clip-path: inset(-14px -8px -14px -8px);
+        }
+        @keyframes tapeHandwriteReveal {
+            0% {
+                opacity: 0;
+                clip-path: inset(-14px 102% -14px -8px);
+            }
+            12% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 1;
+                clip-path: inset(-14px -8px -14px -8px);
+            }
+        }
+        #back-to-scene-btn .tape-label-text {
+            font-family: "Reenie Beanie", cursive !important;
+            font-size: 14.4px;
+            font-weight: 400;
+            letter-spacing: 0.015em;
+            fill: #EDEDED;
+            stroke: none;
+            text-rendering: geometricPrecision;
+            transition: fill 0.25s ease;
+        }
+        #back-to-scene-btn .tape-pen-arrow {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        #back-to-scene-btn .tape-pen-arrow path,
+        #back-to-scene-btn .tape-mobile-arrow path {
+            stroke-dasharray: 102;
+            stroke-dashoffset: 102;
+            transition: stroke 0.25s ease;
+        }
+        #back-to-scene-btn.is-visible .tape-pen-arrow path {
+            animation: tapeArrowDraw 0.18s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+        }
+        #back-to-scene-btn.is-visible .tape-mobile-arrow path {
+            animation: tapeArrowDraw 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #back-to-scene-btn.is-exiting .tape-pen-arrow path,
+        #back-to-scene-btn.is-exiting .tape-mobile-arrow path {
+            stroke-dashoffset: 0;
+        }
+        @keyframes tapeArrowDraw {
+            0% {
+                stroke-dashoffset: 102;
+            }
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+        #back-to-scene-btn .tape-pen-underline path {
+            stroke-dasharray: 102;
+            stroke-dashoffset: 102;
+            opacity: 0;
+            transition: stroke-dashoffset 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+        }
+        @keyframes tapeIdleBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            38% {
+                transform: translateY(-3.5px);
+            }
+            62% {
+                transform: translateY(0.6px);
+            }
+            80% {
+                transform: translateY(-1.6px);
+            }
+        }
+        @keyframes tapeArrowBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            38% {
+                transform: translateY(-3.6px);
+            }
+            62% {
+                transform: translateY(0.6px);
+            }
+            80% {
+                transform: translateY(-1.8px);
+            }
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):not(:hover) .back-tape-strip {
+            animation: tapeIdleBounce 1.45s cubic-bezier(0.36, 0, 0.2, 1) 0.6s infinite;
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .back-tape-strip {
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.22));
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-label-text {
+            fill: #FFFFFF;
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-pen-underline path {
+            stroke-dashoffset: 0;
+            opacity: 0.95;
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-pen-arrow path,
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-mobile-arrow path {
+            stroke: #FFFFFF;
+        }
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-pen-arrow,
+        #back-to-scene-btn.is-visible:not(.is-exiting):hover .tape-mobile-arrow {
+            animation: tapeArrowBounce 0.68s cubic-bezier(0.36, 0, 0.2, 1) infinite;
+        }
+        body.video-modal-open #back-to-scene-btn,
+        body.bts-lightbox-open #back-to-scene-btn {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        /* Top-right post-hero hamburger menu */
+        #top-nav-action-wrap {
+            min-width: 34px;
+            min-height: 28px;
+        }
+        #site-menu-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 34px;
+            height: 28px;
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 5px;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            overflow: visible;
+            cursor: pointer;
+        }
+        #site-menu-btn .hamburger-line {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background-color: #DEDEDE;
+            border-radius: 999px;
+            transition: transform 0.42s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.26s ease, width 0.38s ease, background-color 0.2s ease;
+            transform-origin: center;
+        }
+        #site-menu-btn:hover .hamburger-line {
+            background-color: #000AC2;
+        }
+        #site-menu-btn.is-open .hamburger-line:nth-child(1) {
+            transform: translate3d(0, 7px, 0) rotate(45deg);
+        }
+        #site-menu-btn.is-open .hamburger-line:nth-child(2) {
+            opacity: 0;
+            width: 0;
+        }
+        #site-menu-btn.is-open .hamburger-line:nth-child(3) {
+            transform: translate3d(0, -7px, 0) rotate(-45deg);
+        }
+        /* Seamless macOS Dock / Genie menu driven by a single continuous GSAP timeline; CSS handles Dock hover magnification */
+        #site-menu-panel {
+            position: fixed;
+            top: 38px;
+            right: 41px;
+            width: 0;
+            height: 0;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 112;
+            --hub-gap: 28px;
+        }
+        @media (min-width: 640px) {
+            #site-menu-panel {
+                --hub-gap: 34px;
+            }
+        }
+        #site-menu-panel .site-menu-link {
+            position: absolute;
+            top: 0;
+            right: var(--hub-gap);
+            white-space: nowrap;
+            background: transparent;
+            border: 0;
+            padding: 3px 6px;
+            cursor: pointer;
+            pointer-events: none;
+            opacity: 0;
+            will-change: transform, opacity;
+            transform-origin: right center;
+        }
+        #site-menu-panel.is-open .site-menu-link {
+            pointer-events: auto;
+        }
+        #site-menu-panel .site-menu-text {
+            display: inline-block;
+            color: #DEDEDE;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+            transform-origin: right center;
+            will-change: transform, opacity;
+        }
+        #site-menu-panel.is-hover-ready .site-menu-text {
+            transition:
+                transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                color 0.22s ease,
+                opacity 0.26s ease;
+        }
+        @media (min-width: 640px) {
+            #site-menu-panel .site-menu-text {
+                font-size: 16px;
+            }
+        }
+
+        /* Dock-style hover magnification: hovered item zooms in Simbion blue, siblings shrink & dim */
+        #site-menu-panel.is-open.is-hover-ready:has(.site-menu-link:hover) .site-menu-link:not(:hover) .site-menu-text,
+        #site-menu-panel.is-open.is-hover-ready:has(.site-menu-link:focus-visible) .site-menu-link:not(:focus-visible) .site-menu-text {
+            transform: scale(0.84);
+            opacity: 0.44;
+        }
+        #site-menu-panel.is-open.is-hover-ready .site-menu-link:hover .site-menu-text,
+        #site-menu-panel.is-open.is-hover-ready .site-menu-link:focus-visible .site-menu-text {
+            color: #000AC2;
+            opacity: 1;
+            transform: scale(1.32);
+        }
+        #site-menu-panel.is-open .site-menu-link:focus-visible {
+            outline: none;
+        }
+        #play-hint {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        body.site-menu-open #play-hint {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: scale(0.85);
+        }
+        body.video-modal-open #top-nav-action-wrap,
+        body.bts-lightbox-open #top-nav-action-wrap {
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
         @keyframes vinyl-spin {
             from { transform: rotate(0deg); }
@@ -601,7 +1012,28 @@
             transition: transform 0.78s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
             will-change: transform;
         }
+        @keyframes btsPendulumSwingA {
+            0%   { transform: rotate(var(--pin-rot, 0deg)); }
+            22%  { transform: rotate(calc(var(--pin-rot, 0deg) + 11deg)); }
+            52%  { transform: rotate(calc(var(--pin-rot, 0deg) - 6.5deg)); }
+            78%  { transform: rotate(calc(var(--pin-rot, 0deg) + 2.5deg)); }
+            100% { transform: rotate(var(--pin-rot, 0deg)); }
+        }
+        @keyframes btsPendulumSwingB {
+            0%   { transform: rotate(var(--pin-rot, 0deg)); }
+            22%  { transform: rotate(calc(var(--pin-rot, 0deg) - 11deg)); }
+            52%  { transform: rotate(calc(var(--pin-rot, 0deg) + 6.5deg)); }
+            78%  { transform: rotate(calc(var(--pin-rot, 0deg) - 2.5deg)); }
+            100% { transform: rotate(var(--pin-rot, 0deg)); }
+        }
+        .bts-pin-card.is-scroll-sway-a:not(:hover):not(.is-pushed) .bts-pin-paper {
+            animation: btsPendulumSwingA var(--sway-dur, 1.3s) ease-in-out var(--sway-delay, 0s) 1 both;
+        }
+        .bts-pin-card.is-scroll-sway-b:not(:hover):not(.is-pushed) .bts-pin-paper {
+            animation: btsPendulumSwingB var(--sway-dur, 1.3s) ease-in-out var(--sway-delay, 0s) 1 both;
+        }
         .bts-pin-card.is-pushed .bts-pin-paper {
+            animation: none;
             transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
         }
         @media (min-width: 768px) {
@@ -648,6 +1080,7 @@
                 z-index: 40;
             }
             .bts-pin-card:hover .bts-pin-paper {
+                animation: none;
                 transform: rotate(0deg) scale(1.09);
                 transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
                 box-shadow: 0 24px 46px -8px rgba(0, 0, 0, 0.92), 0 8px 18px rgba(0, 0, 0, 0.6);
@@ -802,7 +1235,7 @@
             </div>
             
             <div class="absolute top-14 md:top-6 left-6 font-mono text-base md:text-xl text-white font-black z-30 tracking-wider" id="game-score">TIME: 0.00s</div>
-            <div id="game-word" class="absolute top-14 md:top-6 left-1/2 -translate-x-1/2 z-30 flex flex-row flex-nowrap items-center justify-center gap-1.5 md:gap-2 pointer-events-none" style="left: 50%; transform: translateX(-50%);"></div>
+            <div id="game-word" class="absolute top-14 md:top-6 left-1/2 z-30 flex flex-row flex-nowrap items-center justify-center gap-1.5 md:gap-2 pointer-events-none" style="left: 50%; transform: translateX(-50%);"></div>
             
             <div id="slowmo-overlay" class="absolute inset-0 pointer-events-none z-15 opacity-0 transition-opacity duration-300 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,10,194,0.3)_100%)]"></div>
             <div id="slowmo-hud" class="absolute top-26 md:top-20 left-1/2 -translate-x-1/2 font-mono text-[10px] md:text-xs text-white/90 font-semibold bg-[#000AC2]/60 border border-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full z-35 tracking-wider uppercase hidden items-center gap-1.5 shadow-[0_0_10px_rgba(255,255,255,0.4)] opacity-85 transition-opacity pointer-events-none">
@@ -857,8 +1290,8 @@
                 <p class="font-mono text-xs md:text-xl text-black tracking-[0.25em] md:tracking-[0.3em] uppercase animate-pulse font-bold cursor-pointer text-center" id="play-again-btn">[ TAP OR PRESS SPACE TO PLAY AGAIN ]</p>
             </div>
             <!-- Player -->
-            <div id="game-player" class="absolute top-[22%] left-1/2 -translate-x-1/2 w-[480px] max-w-none h-auto z-20 will-change-transform pointer-events-none">
-                <img id="game-player-img" src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/game%20asset/orang%20jatuh.gif" class="w-full h-auto object-contain" onerror="const paths=['./orang jatuh.gif','assets/orang jatuh.gif','orang.png','assets/orang.png','orang.gif'];let i=this.dataset.retryIdx?parseInt(this.dataset.retryIdx):0;if(i<paths.length){this.dataset.retryIdx=i+1;this.src=paths[i];}else{this.onerror=null;this.src='https://placehold.co/480x280/000AC2/FFFFFF?text=SIMBION+CAMERAMAN';}">
+            <div id="game-player" class="absolute top-[22%] left-1/2 w-[480px] max-w-none h-auto z-20 will-change-transform pointer-events-none" style="transform: translateX(-50%);">
+                <img id="game-player-img" src="https://simbionfilm.github.io/assets/game%20asset/orang%20jatuh.gif" class="w-full h-auto object-contain" onerror="const paths=['./orang jatuh.gif','assets/orang jatuh.gif','orang.png','assets/orang.png','orang.gif'];let i=this.dataset.retryIdx?parseInt(this.dataset.retryIdx):0;if(i<paths.length){this.dataset.retryIdx=i+1;this.src=paths[i];}else{this.onerror=null;this.src='https://placehold.co/480x280/000AC2/FFFFFF?text=SIMBION+CAMERAMAN';}">
             </div>
             <!-- Scoreboard Glass Floating Panel -->
             <div id="scoreboard-panel" class="absolute top-6 right-6 w-64 md:w-72 bg-black/40 backdrop-blur-xl border border-white/20 rounded-2xl flex-col z-50 p-4 hidden md:flex shadow-2xl pointer-events-auto transition-opacity duration-500 ease-in-out" style="cursor: auto; max-height: 80vh;">
@@ -877,7 +1310,7 @@
     <div id="fake-loader" class="fixed inset-0 z-[9999] bg-simbionBlue flex flex-col items-center justify-center overflow-hidden">
         <div class="relative z-10 flex flex-col items-center justify-center w-full h-full text-center">
             <div id="loader-img-wrap" class="w-[65vw] md:w-[46vw] max-w-3xl h-auto will-change-transform flex flex-col items-center justify-center pointer-events-none relative">
-                <img src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Loading Cameraman" class="w-full h-auto object-contain pointer-events-none" onerror="this.onerror=null; this.src='https://placehold.co/600x400/000AC2/FFFFFF?text=SIMBION+FILM';">
+                <img src="https://simbionfilm.github.io/assets/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Loading Cameraman" class="w-full h-auto object-contain pointer-events-none" onerror="this.onerror=null; this.src='https://placehold.co/600x400/000AC2/FFFFFF?text=SIMBION+FILM';">
                 
                 <div id="loader-text-wrap" class="absolute bottom-6 sm:bottom-10 md:bottom-14 lg:bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none whitespace-nowrap z-20">
                     <span id="loader-text" class="text-xs sm:text-sm md:text-base font-mono font-bold tracking-[0.3em] uppercase text-lightText/95">CAMERA ROLL</span>
@@ -885,21 +1318,70 @@
             </div>
         </div>
     </div>
-    <div class="custom-cursor" id="custom-cursor"></div>
+    <script>
+      setTimeout(function () {
+        var el = document.getElementById('fake-loader');
+        if (!el) return;
+        el.style.transition = 'transform 0.8s ease-in-out, opacity 0.8s ease-in-out';
+        el.style.transform = 'translateY(-100%)';
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        setTimeout(function () {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 900);
+      }, 6500);
+    </script>
+    <div class="custom-cursor" id="custom-cursor" data-label="WATCH"></div>
     
-    <!-- Left Scroll Indicator (Hidden on mobile phones, active on Tablet/iPad & Desktop) -->
-    <aside id="left-scroll-indicator" class="hidden sm:flex fixed left-0 sm:left-1 md:left-1.5 lg:left-2 top-[48px] sm:top-[60px] md:top-[75px] bottom-3 sm:bottom-5 md:bottom-8 z-[100] flex-col items-center pointer-events-none opacity-0 select-none w-10 sm:w-14 md:w-20 lg:w-24" aria-label="Page Scroll Progress">
-        <div id="scroll-track-container" class="relative w-full h-full flex justify-center pointer-events-none">
-            <div id="falling-cameraman-runner" class="absolute left-1/2 -translate-x-1/2 top-0 pointer-events-none flex flex-col items-center z-30 will-change-transform">
-                <div class="relative flex items-center justify-center pointer-events-none">
-                    <img src="orang jatuh.gif" 
-                         alt="Falling Cameraman Indicator" 
-                         class="falling-cameraman-blue transform rotate-[-6deg] w-[50px] sm:w-[85px] md:w-[130px] lg:w-[190px] h-auto max-w-[190px]"
-                         onerror="this.onerror=null; this.src='https://placehold.co/120x120/000AC2/FFFFFF?text=CAMERAMAN';">
-                </div>
+    <!-- Bottom-Left Scroll Indicator (Hidden on mobile phones, active on Tablet/iPad & Desktop) -->
+    <aside id="left-scroll-indicator" class="hidden sm:flex fixed left-6 bottom-12 md:bottom-16 z-[120] flex-col items-center justify-end pointer-events-none select-none" aria-label="Scroll Down Indicator">
+        <div id="scroll-indicator-motion" class="flex flex-col items-center pointer-events-none">
+            <div class="relative w-[48px] sm:w-[52px] md:w-[58px] lg:w-[64px] aspect-[196/216] overflow-hidden pointer-events-none">
+                <img src="https://simbionfilm.github.io/assets/game%20asset/orang%20jatuh.gif"
+                     alt="Scroll Indicator"
+                     class="falling-cameraman-blue rotate-[-6deg] absolute top-[-30.09%] left-[-147.96%] w-[408.16%] max-w-none h-auto pointer-events-none"
+                     onerror="const paths=['./orang jatuh.gif','orang jatuh.gif','assets/orang jatuh.gif'];let i=this.dataset.retryIdx?parseInt(this.dataset.retryIdx):0;if(i<paths.length){this.dataset.retryIdx=i+1;this.src=paths[i];}else{this.onerror=null;this.src='https://placehold.co/120x120/000AC2/FFFFFF?text=SCROLL';}">
             </div>
         </div>
+        <div id="scroll-indicator-arrow" class="mt-1 flex items-center justify-center pointer-events-none" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-[18px] md:h-[18px]">
+                <path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#000AC2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
     </aside>
+
+    <!-- Left-side Back to the First Scene: crisp white Reenie Beanie handwriting & upward arrow without paper tape -->
+    <button id="back-to-scene-btn" type="button" class="flex items-center cursor-pointer interactive-el select-none" aria-label="Back to the first scene">
+        <span class="tape-stick-wrap">
+            <span class="back-tape-strip">
+                <svg class="tape-label-svg" viewBox="0 0 200 54.5" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <path id="tape-fold-path" d="M 10 31.0 C 30 32.2, 52 33.9, 69 33.0 C 75 32.4, 77 30.7, 84 30.4 C 95 29.8, 108 30.1, 120 31.5 C 132 32.8, 141 33.4, 154 31.0 C 162 29.8, 167 29.5, 172 29.5" />
+                    </defs>
+                    <g>
+                        <g class="tape-handwrite-text">
+                            <text class="tape-label-text" text-anchor="middle">
+                                <textPath href="#tape-fold-path" startOffset="46%">Back to the first scene</textPath>
+                            </text>
+                        </g>
+                        <g class="tape-pen-underline">
+                            <path pathLength="100" d="M 24 35.2 C 46 36.8, 63 37.2, 76 35.4 C 92 33.8, 114 34.6, 132 36.2 C 139 36.7, 144 36.2, 148 35.4" stroke="#FFFFFF" stroke-width="1.15" stroke-linecap="round" fill="none" />
+                        </g>
+                        <g transform="translate(157, 20.5) rotate(5)">
+                            <g class="tape-pen-arrow">
+                                <path pathLength="100" d="M5.6 11.4C5.8 8.3 5.4 4.8 5.6 1.5M5.6 1.5C4.4 2.9 3.0 4.0 1.9 4.8M5.6 1.5C6.9 2.8 8.1 3.8 9.2 4.6" stroke="#EDEDED" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                            </g>
+                        </g>
+                    </g>
+                </svg>
+                <span class="tape-label sm:hidden flex items-center justify-center" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 tape-mobile-arrow">
+                        <path pathLength="100" d="M12 20V5M12 5L6 11M12 5L18 11" stroke="#EDEDED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </span>
+        </span>
+    </button>
     
     <div class="header-blur-mask"></div>
     <!-- Chat Widget -->
@@ -945,10 +1427,10 @@
         </div>
     </div>
     <!-- Navigation Header -->
-    <nav class="fixed top-0 w-full z-[100] p-6 mix-blend-difference flex justify-between items-start pointer-events-none text-xs md:text-sm tracking-widest text-lightText">
+    <nav class="fixed top-0 left-0 w-full z-[105] p-6 flex justify-between items-start pointer-events-none text-xs md:text-sm tracking-widest text-lightText">
         <div class="pointer-events-auto flex flex-col gap-1">
-            <a href="#hero" class="">
-                <img src="LOGOmuter.gif" alt="SIMBION FILM" class="h-[17px] md:h-[23px] w-auto object-contain" onerror="this.onerror=null; this.src='https://placehold.co/120x30/0a0a0a/dedede?text=SIMBION';">
+            <a href="#hero" class="block">
+                <img src="LOGOmuter.gif" alt="SIMBION FILM" class="block h-[17px] md:h-[23px] w-auto min-w-[46px] object-contain opacity-100" onerror="this.onerror=null; this.src='https://placehold.co/120x30/0a0a0a/dedede?text=SIMBION';">
             </a>
         </div>
     </nav>
@@ -956,14 +1438,14 @@
     <!-- Hero Section -->
     <section id="hero" class="relative w-full h-[100dvh] min-h-[600px] flex flex-col justify-center items-center px-6 md:px-12 bg-darkBg z-10 overflow-hidden">
         <div class="absolute inset-0 flex items-center justify-center parallax-hero z-10 pointer-events-none opacity-100 mix-blend-normal">
-            <img id="hero-main-gif" src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Filmmaking GIF" class="w-[65vw] md:w-[46vw] max-w-3xl h-auto object-contain will-change-transform" onerror="this.onerror=null; this.src='https://placehold.co/650x450/0a0a0a/dedede?text=SIMBION+FILM';">
+            <img id="hero-main-gif" src="https://simbionfilm.github.io/assets/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Filmmaking GIF" class="w-[65vw] md:w-[46vw] max-w-3xl h-auto object-contain will-change-transform" onerror="this.onerror=null; this.src='https://placehold.co/650x450/0a0a0a/dedede?text=SIMBION+FILM';">
         </div>
     </section>
     <!-- Full-Screen Looping Video Section (replaces old About position) -->
     <section id="hero-video" class="relative w-full h-[100dvh] bg-darkBg flex items-center justify-center z-20 overflow-hidden">
         <video
             id="hero-loop-video"
-            src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/HERO.webm"
+            src="https://simbionfilm.github.io/assets/video/HERO.webm"
             class="w-full max-w-full max-h-[100dvh] aspect-video object-contain pointer-events-none select-none will-change-transform transform-gpu"
             muted
             playsinline
@@ -976,7 +1458,7 @@
             <div class="w-[234px] sm:w-[273px] md:w-[306px] lg:w-[338px] aspect-[1080/200] overflow-hidden flex items-center justify-center shrink-0 mb-5 sm:mb-6 md:mb-7 pointer-events-none select-none">
                 <video
                     id="about-motion-title"
-                    src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/simbion.webm"
+                    src="https://simbionfilm.github.io/assets/video/simbion.webm"
                     class="w-full aspect-square shrink-0 object-contain pointer-events-none select-none will-change-transform transform-gpu"
                     autoplay
                     loop
@@ -994,10 +1476,10 @@
     </section>
     <!-- Selected Works Section -->
     <section id="selected-work" class="relative bg-darkBg z-40 w-full h-[100dvh] overflow-hidden flex flex-col">
-        <div class="absolute top-20 md:top-24 left-6 md:left-12 right-6 md:right-12 z-20 pointer-events-none flex flex-col">
+        <div class="absolute top-20 md:top-24 left-6 md:left-12 right-6 md:right-12 z-40 pointer-events-none flex flex-col">
             <div id="selected-title" class="flex flex-col text-4xl sm:text-5xl md:text-7xl lg:text-[7vw] font-bold tracking-tighter leading-[0.9] text-lightText uppercase pointer-events-none w-fit">
-                <div class="velocity-line interactive-el hover-text-fx pointer-events-auto" data-text="SELECTED"></div>
-                <div class="velocity-line interactive-el hover-text-fx pointer-events-auto" data-text="WORKS"></div>
+                <div class="velocity-line" data-text="SELECTED"></div>
+                <div class="velocity-line" data-text="WORKS"></div>
             </div>
             <!-- Row aligned with paragraph first line -->
             <div class="mt-6 sm:mt-8 md:mt-12 lg:mt-14 w-full flex flex-col sm:flex-row justify-between items-start select-none pointer-events-none gap-3 sm:gap-6">
@@ -1016,8 +1498,8 @@
                 </div>
             </div>
         </div>
-        <div class="relative w-full flex-1 overflow-hidden z-30 pointer-events-auto">
-            <div class="film-track" id="film-track"></div>
+        <div id="selected-work-3d-stage" class="relative w-full flex-1 overflow-hidden z-30 pointer-events-auto">
+            <div id="wave-3d-canvas-mount" aria-label="Selected works 3D wave showcase"></div>
         </div>
     </section>
     <!-- The Soul Section (BTS Marquee) -->
@@ -1028,7 +1510,7 @@
                     <div class="relative w-full aspect-[844/546] overflow-hidden">
                         <video
                             id="soul-motion-title"
-                            src="https://emjwdjdzbatvzljsouav.supabase.co/storage/v1/object/public/web%20asset/video/handwriting_motion_cepat_transparan.webm"
+                            src="https://simbionfilm.github.io/assets/video/handwriting_motion_cepat_transparan.webm"
                             class="absolute top-[-19.05%] left-[-29.62%] w-[159.24%] max-w-none h-auto pointer-events-none select-none will-change-transform transform-gpu"
                             autoplay
                             loop
@@ -1071,15 +1553,28 @@
             <div id="bts-lightbox-counter" class="text-[11px] tracking-[0.25em] uppercase text-lightText/70 select-none">01 / 24</div>
         </div>
     </div>
-    <!-- Statement Section with its own 3D Canvas (Layout & Typography matching theartofcinema.xyz) -->
-    <section id="statement" data-id="project-fit" class="relative w-full min-h-[100dvh] py-16 sm:py-20 md:py-24 bg-darkBg text-lightText flex flex-col justify-center items-start px-6 sm:px-12 md:px-16 lg:px-20 z-[48] overflow-hidden">
-        <div class="relative w-full md:w-[50vw] lg:w-[46vw] max-w-[640px] my-auto flex flex-col z-20">
-            <p id="statement-desc-text" data-alias="fit-desc-text" class="statement-paragraph interactive-el uppercase text-[15px] sm:text-[17px] md:text-[20px] lg:text-[22px] xl:text-[25px] font-bold tracking-tight text-lightText opacity-90 leading-relaxed md:leading-[1.36] cursor-default relative">
-                EVERY PROJECT DESERVES ITS OWN FIT. WE TAILOR EACH ONE FROM SCRATCH, CAREFULLY STITCHING EVERY FRAME TOGETHER WITH PASSION, PURPOSE, AND DEDICATION. WE BELIEVE GREAT WORK COMES FROM BRINGING TOGETHER THE RIGHT PEOPLE, IDEAS, AND PERSPECTIVES THAT ALIGN WITH THE VISION. EVERY DETAIL MATTERS, EVERY FRAME HAS A PURPOSE, AND EVERY PROJECT DESERVES THE CARE TO MAKE IT FEEL TRULY ITS OWN.
-            </p>
+    <!-- Statement Section -->
+    <section id="statement" data-id="project-fit" class="relative w-full min-h-0 pt-8 pb-4 sm:pt-10 sm:pb-6 md:pt-10 md:pb-6 lg:pt-12 lg:pb-8 mb-0 bg-transparent text-lightText flex flex-col justify-between gap-0 px-6 sm:px-12 md:px-16 lg:px-20 z-[62] pointer-events-none overflow-hidden">
+        <div id="statement-para-wrap" class="relative w-full md:w-[44%] lg:w-[42%] max-w-[620px] flex items-start justify-center md:justify-start md:ml-14 lg:ml-24 xl:ml-28 z-20">
+            <img
+                src="https://simbionfilm.github.io/assets/web%20asset/paragraf%20white.png?v=2"
+                alt="Every project deserves its own fit. We tailor each one from scratch, carefully stitching every frame together with passion, purpose, and dedication. We believe great work comes from bringing together the right people, ideas, and perspectives that align with the vision. Every detail matters, every frame has a purpose, and every project deserves the care to make it feel truly its own."
+                class="w-full h-auto object-contain -rotate-[2.5deg] select-none pointer-events-none"
+                loading="eager"
+                decoding="async"
+            />
         </div>
-        <!-- 3D Canvas 3 in Statement -->
-        <canvas id="statement-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+        <div id="statement-video-wrap" class="relative w-full md:w-auto flex items-end justify-center md:justify-end md:self-end -mt-6 sm:-mt-8 md:-mt-52 lg:-mt-64 xl:-mt-72 md:mr-10 lg:mr-20 xl:mr-24 z-10 pointer-events-none">
+            <video
+                src="https://simbionfilm.github.io/assets/video/orangshooting_vintage_transparan.webm?v=4"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                class="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[380px] lg:max-w-[430px] h-auto object-contain select-none pointer-events-none"
+            ></video>
+        </div>
     </section>
     <!-- Contact Section -->
     <section id="contact" class="relative w-full h-[100dvh] bg-darkBg flex flex-col justify-between px-6 py-16 z-[60] overflow-hidden">
@@ -1098,7 +1593,7 @@
         </div>
     </section>
     <div id="root"></div>
-    <script type="module" src="./src/simbionApp.js?v=5.36"></script>
+    <script type="module" src="./src/simbionApp.js?v=6.20"></script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

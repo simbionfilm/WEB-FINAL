@@ -793,7 +793,7 @@ export function createSelectedWorksWave3D({
 
     // Solid opaque 3D circular CD disc
     const cdDiscGeo = createCdDiscGeometry(0.555, 0.098, 0.013);
-    const hitGeo = new THREE.BoxGeometry(CASE_W * 0.98, CASE_H * 1.15, CASE_D * 1.9);
+    const hitGeo = new THREE.BoxGeometry(CASE_W * 1.12, CASE_H * 1.24, CASE_D * 2.2);
 
     // Pure Glass-Clear Acrylic Materials: flat windows stay ultra-clear & glare-free so CD artwork pops, while bevels/sidewalls gleam sharply
     const crystalFlatFaceMat = applyCrystalAcrylicFresnel(
@@ -1165,6 +1165,7 @@ export function createSelectedWorksWave3D({
     let pointerDownX = 0;
     let pointerDownY = 0;
     let pointerMoved = false;
+    let isPointerInside = false;
     let cachedCanvasRect = renderer.domElement.getBoundingClientRect();
 
     const refreshCanvasRect = () => {
@@ -1181,12 +1182,14 @@ export function createSelectedWorksWave3D({
     };
 
     const performRaycastFromNdc = () => {
+        camera.updateMatrixWorld();
         raycaster.setFromCamera(pointerNdc, camera);
         const hits = raycaster.intersectObjects(hitMeshes, false);
         return hits.length > 0 ? hits[0].object.userData.caseIndex : -1;
     };
 
     const onPointerEnter = (e) => {
+        isPointerInside = true;
         refreshCanvasRect();
         if (updatePointerNdcFromEvent(e.clientX, e.clientY)) {
             setHoveredCase(performRaycastFromNdc());
@@ -1195,9 +1198,8 @@ export function createSelectedWorksWave3D({
     };
 
     const onPointerMove = (e) => {
-        if (!cachedCanvasRect || cachedCanvasRect.width <= 0) {
-            refreshCanvasRect();
-        }
+        isPointerInside = true;
+        refreshCanvasRect();
         if (updatePointerNdcFromEvent(e.clientX, e.clientY)) {
             setHoveredCase(performRaycastFromNdc());
         }
@@ -1205,6 +1207,7 @@ export function createSelectedWorksWave3D({
     };
 
     const onPointerLeave = () => {
+        isPointerInside = false;
         pointerNdc.set(0, 0);
         setHoveredCase(-1);
         requestWake();
@@ -1375,6 +1378,10 @@ export function createSelectedWorksWave3D({
             );
         }
 
+        if (isPointerInside && Math.abs(targetWavePos - currentWavePos) > 0.002) {
+            setHoveredCase(performRaycastFromNdc());
+        }
+
         const hasVisibleFocus = hoveredIndex >= 0 || nearestDist < 2.6;
         const displayIdx = hoveredIndex >= 0 ? hoveredIndex : nearestIdx;
         const nextFocusKey = `${hasVisibleFocus}:${displayIdx}`;
@@ -1427,6 +1434,7 @@ export function createSelectedWorksWave3D({
         setProgress(progress) {
             const clamped = Math.max(0, Math.min(1, Number(progress) || 0));
             targetProgress = clamped;
+            if (isPointerInside) refreshCanvasRect();
             requestWake();
         },
         getInitialCdProgress() {

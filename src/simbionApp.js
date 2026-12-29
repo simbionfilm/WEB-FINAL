@@ -1101,26 +1101,39 @@ function startSimbionApp() {
         init3DCanvasSequence();
     }
 
-    // Custom Cursor Logic (instant zero-frame-delay GPU positioning)
+    // Custom Cursor Logic (vsync-coalesced GPU positioning)
     const cursor = document.getElementById('custom-cursor');
     const isDesktop = window.matchMedia("(pointer: fine) and (hover: hover) and (min-width: 1025px)").matches;
 
     if (isDesktop && cursor) {
+        const waveMountEl = document.getElementById('wave-3d-canvas-mount');
         let isOverCdStage = false;
+        let cursorX = -120;
+        let cursorY = -120;
+        let cursorRafId = 0;
+
+        const flushCursorFrame = () => {
+            cursorRafId = 0;
+            if (!isOverCdStage) {
+                cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+            }
+        };
+
         window.addEventListener('pointermove', (e) => {
+            const t = e.target;
             const nextOverCdStage = Boolean(
-                e.target && typeof e.target.closest === 'function' && e.target.closest('#wave-3d-canvas-mount')
+                waveMountEl && t && (t === waveMountEl || t.parentNode === waveMountEl)
             );
             if (nextOverCdStage !== isOverCdStage) {
                 isOverCdStage = nextOverCdStage;
                 document.body.classList.toggle('cd-stage-hover', nextOverCdStage);
-                if (nextOverCdStage) {
-                    cursor.classList.remove('cursor-hover-active');
-                    cursor.removeAttribute('data-label');
-                }
             }
             if (!nextOverCdStage) {
-                cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+                cursorX = e.clientX;
+                cursorY = e.clientY;
+                if (!cursorRafId) {
+                    cursorRafId = requestAnimationFrame(flushCursorFrame);
+                }
             }
         }, { passive: true });
     }
@@ -1185,17 +1198,19 @@ function startSimbionApp() {
     function getSiteMenuFanSlots() {
         if (window.innerWidth >= 640) {
             return [
-                { x: 0,  y: 0,  r: 0   },
-                { x: 2,  y: 26, r: -10 },
-                { x: 6,  y: 54, r: -20 },
-                { x: 12, y: 84, r: -30 }
+                { x: 0,  y: 0,   r: 0   },
+                { x: 2,  y: 25,  r: -8  },
+                { x: 5,  y: 52,  r: -16 },
+                { x: 10, y: 80,  r: -24 },
+                { x: 17, y: 110, r: -32 }
             ];
         }
         return [
             { x: 0,  y: 0,  r: 0   },
-            { x: 2,  y: 23, r: -10 },
-            { x: 6,  y: 47, r: -20 },
-            { x: 11, y: 73, r: -30 }
+            { x: 2,  y: 22, r: -8  },
+            { x: 5,  y: 45, r: -16 },
+            { x: 9,  y: 69, r: -24 },
+            { x: 15, y: 95, r: -32 }
         ];
     }
 
@@ -1340,21 +1355,25 @@ function startSimbionApp() {
             );
 
             // CONTACT leads smoothly from top downward in a whisper-smooth fluid sweep
-            tl.fromTo(
-                links[3],
-                { x: 0, y: -12, yPercent: -50, rotation: 0, skewY: 2.5, opacity: 0 },
-                { x: slots[3].x, y: slots[3].y, yPercent: -50, rotation: slots[3].r, skewY: 0, opacity: 1, duration: 0.54, ease: 'power4.out' },
-                0
-            );
+            const leadIdx = Math.max(0, links.length - 1);
+            if (links[leadIdx] && slots[leadIdx]) {
+                tl.fromTo(
+                    links[leadIdx],
+                    { x: 0, y: -12, yPercent: -50, rotation: 0, skewY: 2.5, opacity: 0 },
+                    { x: slots[leadIdx].x, y: slots[leadIdx].y, yPercent: -50, rotation: slots[leadIdx].r, skewY: 0, opacity: 1, duration: 0.54, ease: 'power4.out' },
+                    0
+                );
+            }
 
-            // ABOUT -> WORK -> BTS glide seamlessly right behind CONTACT
+            // HOME -> ABOUT -> WORKS -> BTS glide seamlessly right behind CONTACT
             const openOrder = [
-                { idx: 0, t: 0.032, startY: -10, startR: 0 },
-                { idx: 1, t: 0.068, startY: slots[1].y - 12, startR: slots[1].r + 5 },
-                { idx: 2, t: 0.104, startY: slots[2].y - 12, startR: slots[2].r + 5 }
+                { idx: 0, t: 0.028, startY: -10, startR: 0 },
+                { idx: 1, t: 0.058, startY: (slots[1]?.y ?? 25) - 12, startR: (slots[1]?.r ?? -8) + 5 },
+                { idx: 2, t: 0.088, startY: (slots[2]?.y ?? 52) - 12, startR: (slots[2]?.r ?? -16) + 5 },
+                { idx: 3, t: 0.118, startY: (slots[3]?.y ?? 80) - 12, startR: (slots[3]?.r ?? -24) + 5 }
             ];
             openOrder.forEach(({ idx, t, startY, startR }) => {
-                if (!links[idx]) return;
+                if (!links[idx] || !slots[idx]) return;
                 tl.fromTo(
                     links[idx],
                     { x: slots[idx].x * 0.65, y: startY, yPercent: -50, rotation: startR, skewY: 2, opacity: 0 },
@@ -1387,19 +1406,23 @@ function startSimbionApp() {
             // Zoom smoothly to hover scale (1.32x) while Genie suction sweeps everything upward seamlessly
             tl.to(texts, { scale: 1.32, duration: 0.2, ease: 'power2.out' }, 0);
 
-            tl.to(
-                links[3],
-                { x: 0, y: -12, yPercent: -50, rotation: 0, skewY: -2.5, opacity: 0, duration: 0.4, ease: 'power3.inOut' },
-                0.06
-            );
+            const leadIdx = Math.max(0, links.length - 1);
+            if (links[leadIdx]) {
+                tl.to(
+                    links[leadIdx],
+                    { x: 0, y: -12, yPercent: -50, rotation: 0, skewY: -2.5, opacity: 0, duration: 0.4, ease: 'power3.inOut' },
+                    0.055
+                );
+            }
 
             const closeOrder = [
-                { idx: 2, t: 0.095, endY: slots[2].y - 14, endR: slots[2].r + 5 },
-                { idx: 1, t: 0.13, endY: slots[1].y - 14, endR: slots[1].r + 5 },
-                { idx: 0, t: 0.165, endY: -12, endR: 0 }
+                { idx: 3, t: 0.085, endY: (slots[3]?.y ?? 80) - 14, endR: (slots[3]?.r ?? -24) + 5 },
+                { idx: 2, t: 0.115, endY: (slots[2]?.y ?? 52) - 14, endR: (slots[2]?.r ?? -16) + 5 },
+                { idx: 1, t: 0.145, endY: (slots[1]?.y ?? 25) - 14, endR: (slots[1]?.r ?? -8) + 5 },
+                { idx: 0, t: 0.175, endY: -12, endR: 0 }
             ];
             closeOrder.forEach(({ idx, t, endY, endR }) => {
-                if (!links[idx]) return;
+                if (!links[idx] || !slots[idx]) return;
                 tl.to(
                     links[idx],
                     { x: slots[idx].x * 0.55, y: endY, yPercent: -50, rotation: endR, skewY: -2, opacity: 0, duration: 0.3, ease: 'power3.inOut' },
@@ -1547,8 +1570,9 @@ function startSimbionApp() {
                 </button>
 
                 <div id="site-menu-panel" role="menu" aria-hidden="true">
+                    <button type="button" data-menu-target="#hero-video" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">Home</span></button>
                     <button type="button" data-menu-target="#about" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">About</span></button>
-                    <button type="button" data-menu-target="#selected-work" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">Work</span></button>
+                    <button type="button" data-menu-target="#selected-work" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">Works</span></button>
                     <button type="button" data-menu-target="#bts-pin-wall" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">BTS</span></button>
                     <button type="button" data-menu-target="#contact" role="menuitem" class="site-menu-link interactive-el"><span class="site-menu-text">Contact</span></button>
                 </div>
@@ -1573,6 +1597,7 @@ function startSimbionApp() {
 
         const resolveMenuTargetScrollY = (targetSel) => {
             if (!targetSel) return null;
+            if (targetSel === '#hero') return 0;
             const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
             if (targetSel === '#selected-work') {
                 const swTrigger = window.ScrollTrigger && ScrollTrigger.getById('filmTrackTrigger');
@@ -1740,10 +1765,6 @@ function startSimbionApp() {
                 mountEl.dataset.cdStageCursorBound = '1';
                 mountEl.addEventListener('pointerenter', () => {
                     document.body.classList.add('cd-stage-hover');
-                    if (cursor) {
-                        cursor.classList.remove('cursor-hover-active');
-                        cursor.removeAttribute('data-label');
-                    }
                 });
                 mountEl.addEventListener('pointerleave', () => {
                     document.body.classList.remove('cd-stage-hover');
@@ -1756,12 +1777,6 @@ function startSimbionApp() {
                     works: orderedWorks,
                     onSelectVideo: (item) => {
                         if (item && item.videoId) openVideoModalById(item.videoId);
-                    },
-                    onHoverChange: () => {
-                        if (isDesktop && cursor && cursor.classList.contains('cursor-hover-active')) {
-                            cursor.classList.remove('cursor-hover-active');
-                            cursor.removeAttribute('data-label');
-                        }
                     },
                     onFocusChange: (focusedCase, idx, total, hasVisibleFocus) => {
                         if (hudEl) {
@@ -2969,6 +2984,7 @@ function startSimbionApp() {
 
     const scrollIndicatorEl = document.getElementById('left-scroll-indicator');
     const contactSectionForIndicator = document.getElementById('contact');
+    const selectedWorkSectionForIndicator = document.getElementById('selected-work');
     const SCROLL_IDLE_DELAY_MS = 1000;
     let scrollIdleTimer = null;
 
@@ -2980,16 +2996,32 @@ function startSimbionApp() {
         return rect.top <= tol && rect.bottom >= vh - tol;
     }
 
+    function isInsideSelectedWorkSection() {
+        const swTrigger = window.ScrollTrigger && typeof ScrollTrigger.getById === 'function'
+            ? ScrollTrigger.getById('filmTrackTrigger')
+            : null;
+        if (swTrigger && swTrigger.isActive) return true;
+        if (!selectedWorkSectionForIndicator) return false;
+        const rect = selectedWorkSectionForIndicator.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 1;
+        const tol = Math.max(24, vh * 0.08);
+        return rect.top <= tol && rect.bottom >= vh - tol;
+    }
+
+    function isScrollIndicatorSuppressed(progress) {
+        return isNearContactBottom(progress) || isInsideSelectedWorkSection();
+    }
+
     function scheduleScrollIndicatorIdle(progress, delayMs = SCROLL_IDLE_DELAY_MS) {
         if (!scrollIndicatorEl) return;
         clearTimeout(scrollIdleTimer);
-        if (isNearContactBottom(progress)) {
+        if (isScrollIndicatorSuppressed(progress)) {
             scrollIndicatorEl.classList.remove('is-idle');
             return;
         }
         scrollIdleTimer = setTimeout(() => {
             if (!scrollIndicatorEl) return;
-            if (!isNearContactBottom(getPageScrollProgress())) {
+            if (!isScrollIndicatorSuppressed(getPageScrollProgress())) {
                 scrollIndicatorEl.classList.add('is-idle');
             } else {
                 scrollIndicatorEl.classList.remove('is-idle');
@@ -3003,10 +3035,10 @@ function startSimbionApp() {
 
     function updateScrollIndicator(progress) {
         const p = Math.max(0, Math.min(1, typeof progress === 'number' ? progress : getPageScrollProgress()));
-        const hideAtBottom = isNearContactBottom(p);
+        const hideIndicator = isScrollIndicatorSuppressed(p);
         if (scrollIndicatorEl) {
-            scrollIndicatorEl.classList.toggle('is-hidden-bottom', hideAtBottom);
-            if (hideAtBottom) {
+            scrollIndicatorEl.classList.toggle('is-hidden-bottom', hideIndicator);
+            if (hideIndicator) {
                 scrollIndicatorEl.classList.remove('is-idle');
                 clearTimeout(scrollIdleTimer);
             }
@@ -3020,7 +3052,7 @@ function startSimbionApp() {
             scrollIndicatorEl.classList.remove('is-idle');
         }
         updateScrollIndicator(p);
-        if (scrollIndicatorEl && !isNearContactBottom(p)) {
+        if (scrollIndicatorEl && !isScrollIndicatorSuppressed(p)) {
             scheduleScrollIndicatorIdle(p);
         }
     }
@@ -3041,6 +3073,7 @@ function startSimbionApp() {
     });
 
     window.addEventListener('scroll', () => {
+        handleIndicatorScrollActivity(getPageScrollProgress());
         if (typeof window.__updateBtsScrollSway === 'function') {
             window.__updateBtsScrollSway();
         }
@@ -3577,6 +3610,35 @@ function startSimbionApp() {
             soulTitleObserver.observe(document.getElementById('the-soul') || soulMotionTitleEl);
         }
 
+        // Reliable muted continuous loop playback for Statement shooting video
+        const stmtMotionVideoEl = document.getElementById('statement-motion-video');
+        if (stmtMotionVideoEl && stmtMotionVideoEl.tagName === 'VIDEO' && !window.__statementVideoBound) {
+            window.__statementVideoBound = true;
+            stmtMotionVideoEl.muted = true;
+            stmtMotionVideoEl.loop = true;
+            stmtMotionVideoEl.playsInline = true;
+            const tryPlayStmtVideo = () => {
+                const p = stmtMotionVideoEl.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+            };
+            stmtMotionVideoEl.addEventListener('ended', () => {
+                try { stmtMotionVideoEl.currentTime = 0; } catch (e) {}
+                tryPlayStmtVideo();
+            });
+            tryPlayStmtVideo();
+
+            const stmtVideoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        tryPlayStmtVideo();
+                    } else {
+                        stmtMotionVideoEl.pause();
+                    }
+                });
+            }, { rootMargin: "300px" });
+            stmtVideoObserver.observe(document.getElementById('statement') || stmtMotionVideoEl);
+        }
+
 
         // Cinematic self-gliding fullpage transitions: Hero ⇄ Video ⇄ About ⇄ Selected Work
         // Selected Work → The Soul → Statement → Contact remain 100% untouched & natural
@@ -3743,6 +3805,12 @@ function startSimbionApp() {
         }
 
         const selectedWorkSection = document.getElementById("selected-work");
+        const cdScrollHintEl = document.getElementById("selected-cd-scroll-hint");
+        const syncCdScrollHint = (progress, isActive) => {
+            if (!cdScrollHintEl) return;
+            const show = Boolean(isActive) && progress >= 0.04 && progress <= 0.87;
+            cdScrollHintEl.classList.toggle("is-visible", show);
+        };
         if (selectedWorkSection && window.ScrollTrigger) {
             const getWaveScrollDistance = () => {
                 const count = window.simbionOrderedWorksCount || 21;
@@ -3762,12 +3830,18 @@ function startSimbionApp() {
                     if (window.simbionWave3D) {
                         window.simbionWave3D.setProgress(self.progress);
                     }
+                    syncCdScrollHint(self.progress, self.isActive);
                 },
+                onEnter: (self) => syncCdScrollHint(self.progress, true),
+                onEnterBack: (self) => syncCdScrollHint(self.progress, true),
+                onLeave: () => syncCdScrollHint(1, false),
+                onLeaveBack: () => syncCdScrollHint(0, false),
                 onRefresh: (self) => {
                     if (window.simbionWave3D) {
                         window.simbionWave3D.refresh();
                         window.simbionWave3D.setProgress(self.progress);
                     }
+                    syncCdScrollHint(self.progress, self.isActive);
                 }
             });
         }

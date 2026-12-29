@@ -117,65 +117,18 @@
             position: fixed;
             top: 0;
             left: 0;
-            width: 78px;
-            height: 28px;
-            margin-left: -39px;
-            margin-top: -14px;
+            width: 31px;
+            height: 15px;
+            margin-left: -15.5px;
+            margin-top: -7.5px;
+            border-radius: 50%;
+            background-color: #ffffff;
             pointer-events: none;
             z-index: 9999;
             mix-blend-mode: difference;
             transform: translate3d(-120px, -120px, 0);
             will-change: transform;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .custom-cursor.cursor-hover-active {
-            mix-blend-mode: normal;
-        }
-        .custom-cursor::before {
-            content: '';
-            position: absolute;
-            width: 31px;
-            height: 15px;
-            background-color: #ffffff;
-            border-radius: 50%;
-            transform: scale(1);
-            opacity: 1;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-            will-change: transform, opacity;
-        }
-        .custom-cursor.cursor-hover-active::before {
-            transform: scale(1.8, 1.6);
-            opacity: 0;
-        }
-        .custom-cursor::after {
-            content: attr(data-label);
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 72px;
-            height: 28px;
-            padding: 0 14px;
-            border-radius: 999px;
-            background-color: rgba(222, 222, 222, 0.96);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
-            font-family: inherit;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: #0a0a0a;
-            white-space: nowrap;
-            opacity: 0;
-            transform: scale(0.68);
-            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
-            will-change: transform, opacity;
-        }
-        .custom-cursor.cursor-hover-active::after {
-            opacity: 1;
-            transform: scale(1);
+            contain: layout style size paint;
         }
         .header-blur-mask {
             position: fixed;
@@ -507,27 +460,39 @@
         #left-scroll-indicator {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.55s ease-out;
+            transition: opacity 0.35s ease-out;
         }
         #left-scroll-indicator.is-hero-ready {
             opacity: 1;
+        }
+        #scroll-indicator-mask {
+            overflow: hidden;
+        }
+        #scroll-indicator-drawer {
+            transform: translate3d(0, 128%, 0);
+            transition: transform 0.36s cubic-bezier(0.45, 0, 0.85, 0.38);
+            will-change: transform;
+        }
+        #left-scroll-indicator.is-hero-ready.is-idle:not(.is-hidden-bottom) #scroll-indicator-drawer {
+            transform: translate3d(0, 0, 0);
+            transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
         }
         #scroll-indicator-motion {
             will-change: transform;
             transform-origin: bottom center;
         }
-        #left-scroll-indicator.is-idle #scroll-indicator-motion {
+        #left-scroll-indicator.is-hero-ready.is-idle:not(.is-hidden-bottom) #scroll-indicator-motion {
             animation: scroll-indicator-bump 1.8s linear infinite;
         }
         #scroll-indicator-arrow {
             color: #000AC2;
             opacity: 0;
-            transform: translate3d(0, 12px, 0);
+            transform: translate3d(0, 14px, 0);
             transform-origin: center top;
             will-change: transform, opacity;
-            transition: opacity 0.25s ease, transform 0.25s ease;
+            transition: opacity 0.2s ease, transform 0.25s ease;
         }
-        #left-scroll-indicator.is-idle #scroll-indicator-arrow {
+        #left-scroll-indicator.is-hero-ready.is-idle:not(.is-hidden-bottom) #scroll-indicator-arrow {
             animation: scroll-arrow-bump 1.8s linear infinite;
         }
         #left-scroll-indicator.is-hidden-bottom,
@@ -535,6 +500,24 @@
         body.bts-lightbox-open #left-scroll-indicator {
             opacity: 0 !important;
             pointer-events: none !important;
+        }
+        @keyframes cdScrollHintBlink {
+            0%, 100% { opacity: 0.92; }
+            50% { opacity: 0.22; }
+        }
+        #selected-cd-scroll-hint {
+            opacity: 0;
+            transition: opacity 0.22s ease-out;
+        }
+        #selected-cd-scroll-hint.is-visible {
+            opacity: 1;
+        }
+        #selected-cd-scroll-hint.is-visible > span {
+            animation: cdScrollHintBlink 1.5s ease-in-out infinite;
+        }
+        body.video-modal-open #selected-cd-scroll-hint,
+        body.bts-lightbox-open #selected-cd-scroll-hint {
+            opacity: 0 !important;
         }
         /* Left-side Back to the First Scene: clean white handwriting text & curved upward arrow positioned above footer email */
         #back-to-scene-btn {
@@ -1331,22 +1314,26 @@
         }, 900);
       }, 6500);
     </script>
-    <div class="custom-cursor" id="custom-cursor" data-label="WATCH"></div>
+    <div class="custom-cursor" id="custom-cursor"></div>
     
     <!-- Bottom-Left Scroll Indicator (Hidden on mobile phones, active on Tablet/iPad & Desktop) -->
     <aside id="left-scroll-indicator" class="hidden sm:flex fixed left-6 bottom-12 md:bottom-16 z-[120] flex-col items-center justify-end pointer-events-none select-none" aria-label="Scroll Down Indicator">
-        <div id="scroll-indicator-motion" class="flex flex-col items-center pointer-events-none">
-            <div class="relative w-[48px] sm:w-[52px] md:w-[58px] lg:w-[64px] aspect-[196/216] overflow-hidden pointer-events-none">
-                <img src="https://simbionfilm.github.io/assets/game%20asset/orang%20jatuh.gif"
-                     alt="Scroll Indicator"
-                     class="falling-cameraman-blue rotate-[-6deg] absolute top-[-30.09%] left-[-147.96%] w-[408.16%] max-w-none h-auto pointer-events-none"
-                     onerror="const paths=['./orang jatuh.gif','orang jatuh.gif','assets/orang jatuh.gif'];let i=this.dataset.retryIdx?parseInt(this.dataset.retryIdx):0;if(i<paths.length){this.dataset.retryIdx=i+1;this.src=paths[i];}else{this.onerror=null;this.src='https://placehold.co/120x120/000AC2/FFFFFF?text=SCROLL';}">
+        <div id="scroll-indicator-mask" class="overflow-hidden pt-7 px-3 -mx-3 pb-0.5 pointer-events-none">
+            <div id="scroll-indicator-drawer" class="flex flex-col items-center pointer-events-none">
+                <div id="scroll-indicator-motion" class="flex flex-col items-center pointer-events-none">
+                    <div class="relative w-[48px] sm:w-[52px] md:w-[58px] lg:w-[64px] aspect-[196/216] overflow-hidden pointer-events-none">
+                        <img src="https://simbionfilm.github.io/assets/game%20asset/orang%20jatuh.gif"
+                             alt="Scroll Indicator"
+                             class="falling-cameraman-blue rotate-[-6deg] absolute top-[-30.09%] left-[-147.96%] w-[408.16%] max-w-none h-auto pointer-events-none"
+                             onerror="const paths=['./orang jatuh.gif','orang jatuh.gif','assets/orang jatuh.gif'];let i=this.dataset.retryIdx?parseInt(this.dataset.retryIdx):0;if(i<paths.length){this.dataset.retryIdx=i+1;this.src=paths[i];}else{this.onerror=null;this.src='https://placehold.co/120x120/000AC2/FFFFFF?text=SCROLL';}">
+                    </div>
+                </div>
+                <div id="scroll-indicator-arrow" class="mt-1 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-[18px] md:h-[18px]">
+                        <path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#000AC2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
             </div>
-        </div>
-        <div id="scroll-indicator-arrow" class="mt-1 flex items-center justify-center pointer-events-none" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 md:w-[18px] md:h-[18px]">
-                <path d="M12 4V19M12 19L6 13M12 19L18 13" stroke="#000AC2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
         </div>
     </aside>
 
@@ -1501,6 +1488,9 @@
         <div id="selected-work-3d-stage" class="relative w-full flex-1 overflow-hidden z-30 pointer-events-auto">
             <div id="wave-3d-canvas-mount" aria-label="Selected works 3D wave showcase"></div>
         </div>
+        <div id="selected-cd-scroll-hint" class="pointer-events-none select-none absolute bottom-[88px] sm:bottom-[96px] md:bottom-[104px] left-1/2 -translate-x-1/2 z-40" aria-hidden="true">
+            <span class="block text-[10px] sm:text-[11px] font-mono font-medium tracking-[0.28em] uppercase text-white">SCROLL</span>
+        </div>
     </section>
     <!-- The Soul Section (BTS Marquee) -->
     <section id="the-soul" class="relative w-full bg-darkBg text-lightText flex flex-col justify-start px-0 pt-16 pb-14 sm:pb-16 md:pt-24 md:pb-20 lg:pt-28 lg:pb-24 z-[45] overflow-x-clip overflow-y-visible">
@@ -1566,12 +1556,13 @@
         </div>
         <div id="statement-video-wrap" class="relative w-full md:w-auto flex items-end justify-center md:justify-end md:self-end -mt-6 sm:-mt-8 md:-mt-52 lg:-mt-64 xl:-mt-72 md:mr-10 lg:mr-20 xl:mr-24 z-10 pointer-events-none">
             <video
+                id="statement-motion-video"
                 src="https://simbionfilm.github.io/assets/video/orangshooting_vintage_transparan.webm?v=4"
                 autoplay
                 loop
                 muted
                 playsinline
-                preload="metadata"
+                preload="auto"
                 class="w-full max-w-[260px] sm:max-w-[310px] md:max-w-[380px] lg:max-w-[430px] h-auto object-contain select-none pointer-events-none"
             ></video>
         </div>
@@ -1593,7 +1584,7 @@
         </div>
     </section>
     <div id="root"></div>
-    <script type="module" src="./src/simbionApp.js?v=6.20"></script>
+    <script type="module" src="./src/simbionApp.js?v=6.25"></script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

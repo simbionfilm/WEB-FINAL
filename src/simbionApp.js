@@ -209,7 +209,32 @@ function startSimbionApp() {
         loaderText.textContent = steps[0].text;
         loaderText.style.opacity = '1';
     }
-    setTimeout(runPreloadStep, steps[0].duration);
+
+    const loaderGif = document.getElementById('loader-gif');
+    let loaderSequenceStarted = false;
+    let loaderWaitTimer = null;
+
+    const startLoaderSequence = () => {
+        if (loaderSequenceStarted) return;
+        loaderSequenceStarted = true;
+        if (loaderWaitTimer) {
+            clearTimeout(loaderWaitTimer);
+            loaderWaitTimer = null;
+        }
+        if (loaderImgWrap) {
+            loaderImgWrap.classList.remove('opacity-0');
+            loaderImgWrap.style.opacity = '1';
+        }
+        setTimeout(runPreloadStep, steps[0].duration);
+    };
+
+    if (!loaderGif || (loaderGif.complete && loaderGif.naturalWidth > 0)) {
+        startLoaderSequence();
+    } else {
+        loaderGif.addEventListener('load', startLoaderSequence, { once: true });
+        loaderGif.addEventListener('error', startLoaderSequence, { once: true });
+        loaderWaitTimer = setTimeout(startLoaderSequence, 2200);
+    }
 
     // Fluid Kinetic Proximity & Click Ripple Interaction for Paragraphs
     function setupInteractiveParagraph(paraId, wordSelector) {

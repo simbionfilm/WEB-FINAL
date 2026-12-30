@@ -17,6 +17,7 @@
     <meta property="og:description" content="Simbion independent filmmaking boutique website featuring cinematic motion, interactive video showcase, client collaborators infinite marquee, and custom film experiences.">
     
     <link rel="icon" type="image/png" href="https://simbionfilm.github.io/assets/web%20asset/faviconbluewhite.png">
+    <link rel="preload" as="image" href="https://simbionfilm.github.io/assets/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" fetchpriority="high">
     
     <script>
       window.portfolioData = window.portfolioData || [];
@@ -1292,8 +1293,8 @@
     <!-- Preloader -->
     <div id="fake-loader" class="fixed inset-0 z-[9999] bg-simbionBlue flex flex-col items-center justify-center overflow-hidden">
         <div class="relative z-10 flex flex-col items-center justify-center w-full h-full text-center">
-            <div id="loader-img-wrap" class="w-[65vw] md:w-[46vw] max-w-3xl h-auto will-change-transform flex flex-col items-center justify-center pointer-events-none relative">
-                <img src="https://simbionfilm.github.io/assets/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Loading Cameraman" class="w-full h-auto object-contain pointer-events-none" onerror="this.onerror=null; this.src='https://placehold.co/600x400/000AC2/FFFFFF?text=SIMBION+FILM';">
+            <div id="loader-img-wrap" class="w-[65vw] md:w-[46vw] max-w-3xl aspect-video will-change-transform flex flex-col items-center justify-center pointer-events-none relative opacity-0 transition-opacity duration-200">
+                <img id="loader-gif" src="https://simbionfilm.github.io/assets/web%20asset/ORANGSHOOTINGALPHACREDIT-ezgif.com-video-to-gif-converter.gif" alt="Loading Cameraman" width="800" height="450" fetchpriority="high" decoding="sync" class="w-full h-full object-contain pointer-events-none" onerror="this.onerror=null; this.src='https://placehold.co/600x400/000AC2/FFFFFF?text=SIMBION+FILM';">
                 
                 <div id="loader-text-wrap" class="absolute bottom-6 sm:bottom-10 md:bottom-14 lg:bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 pointer-events-none whitespace-nowrap z-20">
                     <span id="loader-text" class="text-xs sm:text-sm md:text-base font-mono font-bold tracking-[0.3em] uppercase text-lightText/95">CAMERA ROLL</span>
@@ -1584,7 +1585,7 @@
         </div>
     </section>
     <div id="root"></div>
-    <script type="module" src="./src/simbionApp.js?v=6.25"></script>
+    <script type="module" src="./src/simbionApp.js?v=6.26"></script>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
